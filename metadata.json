@@ -1,0 +1,6 @@
+{
+  "name": "ZERODAY AI MUSIC DISIND",
+  "description": "MIX IMAGE ART&AUDIO Songwriting Studio - Thai lyric and Suno prompt studio using free text models through OpenRouter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["OPENROUTER_FREE_TEXT_MODEL_INTEGRATION", "GITLAB_PAGES_STATIC_HOSTING"]
+}

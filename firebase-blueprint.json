@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "User": {
+      "collection": "users",
+      "fields": {
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User avatar URL" },
+        "createdAt": { "type": "string", "description": "Account creation timestamp" },
+        "lastLoginAt": { "type": "string", "description": "Last login timestamp" }
+      }
+    },
+    "SavedSong": {
+      "collection": "users/{userId}/songs",
+      "fields": {
+        "title": { "type": "string", "description": "Song title" },
+        "content": { "type": "string", "description": "Complete formatted lyrics with Suno tags" },
+        "genre": { "type": "string", "description": "Song genres" },
+        "moods": { "type": "string", "description": "Selected moods" },
+        "language": { "type": "string", "description": "Language mode" },
+        "artistStyle": { "type": "string", "description": "Vocal/artist style" },
+        "theme": { "type": "string", "description": "Prompt theme" },
+        "createdAt": { "type": "number", "description": "Creation timestamp in milliseconds" }
+      }
+    }
+  }
+}
