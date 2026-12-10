@@ -167,6 +167,58 @@ export async function testDeepSeekApiKey(
   }
 }
 
+function sanitizeJsonControlChars(jsonText: string): string {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < jsonText.length; i++) {
+    const ch = jsonText[i];
+    if (inString) {
+      if (escaped) {
+        // Fix invalid escape sequences like \s or \a that break JSON.parse
+        if (/["\\/bfnrtu]/.test(ch)) {
+          out += ch;
+        } else {
+          out += '\\' + ch;
+        }
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        out += ch;
+        inString = false;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      if (ch.charCodeAt(0) < 0x20) {
+        continue;
+      }
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+
+  return out.replace(/,(\s*[}\]])/g, '$1');
+}
+
 export function extractJsonFromModelText(text: string): Record<string, unknown> {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1];
   const source = (fenced || text).trim();
@@ -175,11 +227,45 @@ export function extractJsonFromModelText(text: string): Record<string, unknown> 
   if (start < 0 || end <= start) {
     throw new Error('DeepSeek ส่งคำตอบไม่ครบรูปแบบ JSON ลองกดสร้างอีกครั้ง');
   }
+  const rawSlice = source.slice(start, end + 1);
   try {
-    return JSON.parse(source.slice(start, end + 1)) as Record<string, unknown>;
+    return JSON.parse(rawSlice) as Record<string, unknown>;
   } catch {
+    try {
+      const sanitized = sanitizeJsonControlChars(rawSlice);
+      return JSON.parse(sanitized) as Record<string, unknown>;
+    } catch {
+      throw new Error('DeepSeek จัดรูปแบบ JSON ไม่สมบูรณ์ ลองกดสร้างอีกครั้ง');
+    }
+  }
+}
+
+async function repairBrokenJsonWithDeepSeek(apiKey: string, brokenText: string): Promise<string> {
+  const repairResult = await callDeepSeekApi(
+    apiKey,
+    'deepseek-chat',
+    {
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a strict JSON repair tool. Fix the user text into ONE valid JSON object preserving all original Thai/English lyrics, title, stylePrompt, excludeStyles, intentCard, soulGate, and songAnalysis verbatim. Escape any inner double quotes and newlines properly. Return valid JSON only.',
+        },
+        {
+          role: 'user',
+          content: brokenText.slice(0, 24_000),
+        },
+      ],
+      response_format: { type: 'json_object' },
+      max_tokens: 6400,
+      temperature: 0,
+    },
+    60_000
+  );
+  const repaired = repairResult.choices?.[0]?.message?.content;
+  if (typeof repaired !== 'string' || !repaired.trim()) {
     throw new Error('DeepSeek จัดรูปแบบ JSON ไม่สมบูรณ์ ลองกดสร้างอีกครั้ง');
   }
+  return repaired;
 }
 
 function asOptionalString(value: unknown): string | undefined {
@@ -348,13 +434,9 @@ export async function generateThaiLyricsWithKey(
     ],
     response_format: { type: 'json_object' },
     // deepseek-reasoner shares max_tokens between reasoning_content and final JSON content
-    max_tokens: isReasoner ? 16384 : 5200,
+    max_tokens: isReasoner ? 32768 : 6400,
     ...(isReasoner ? {} : { temperature: 0.85 }),
   });
-
-  if (result.choices?.[0]?.finish_reason === 'length') {
-    throw new Error('คำตอบจาก DeepSeek ยาวเกินขีดจำกัดโทเคน ลองลดความยาวเนื้อเพลงหรือสลับเป็น deepseek-chat');
-  }
 
   const rawContent = result.choices?.[0]?.message?.content;
   const responseText = typeof rawContent === 'string' ? rawContent : '';
@@ -362,7 +444,20 @@ export async function generateThaiLyricsWithKey(
     throw new Error('DeepSeek ไม่ส่งเนื้อเพลงกลับมา ลองใหม่อีกครั้ง');
   }
 
-  return parseAndValidateDeepSeekSong(responseText, input, model);
+  try {
+    return parseAndValidateDeepSeekSong(responseText, input, model);
+  } catch (parseError) {
+    // Silent fallback: repair malformed/truncated JSON using fast deepseek-chat while preserving lyrics
+    try {
+      const repairedText = await repairBrokenJsonWithDeepSeek(normalizedKey, responseText);
+      return parseAndValidateDeepSeekSong(repairedText, input, model);
+    } catch {
+      if (result.choices?.[0]?.finish_reason === 'length') {
+        throw new Error('คำตอบจาก DeepSeek ยาวเกินขีดจำกัดโทเคน ลองลดความยาวเนื้อเพลงหรือสลับเป็น deepseek-chat');
+      }
+      throw parseError;
+    }
+  }
 }
 
 export async function generateThaiLyrics(input: SongInput): Promise<GeneratedSong> {

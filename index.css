@@ -338,6 +338,8 @@ body:has(.workbench-shell) { margin: 0; overflow: hidden; background: #111315; }
 .compact-suno-panel { display: grid; gap: 6px; padding: 7px 8px; color: #e7e9ea; border: 1px solid #606669; border-radius: 7px; background: linear-gradient(180deg,#25292b,#141719); box-shadow: inset 0 1px #ffffff20, inset 0 2px 5px #0008; }
 .compact-suno-header { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 7px; }
 .compact-suno-title { min-width: 0; display: flex; align-items: center; gap: 7px; color: #e1e3e4; font-size: 9px; font-weight: 800; }
+.compact-suno-panel .compact-link, .compact-suno-advanced-dialog .compact-link { color: #e5c382; }
+.compact-suno-panel .compact-link:hover, .compact-suno-advanced-dialog .compact-link:hover { color: #fff1cc; }
 .compact-suno-brand { padding: 2px 5px; color: #151819; border: 1px solid #7a8082; border-radius: 3px; background: linear-gradient(180deg,#e1e3e4,#9da2a4); font-size: 8px; letter-spacing: .12em; }
 .compact-suno-saved { overflow: hidden; color: #aeb3b5; font-size: 8px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .compact-suno-mode,.compact-suno-models,.compact-suno-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #565c5e; border-radius: 5px; background: #111416; box-shadow: inset 0 1px 3px #0009; }

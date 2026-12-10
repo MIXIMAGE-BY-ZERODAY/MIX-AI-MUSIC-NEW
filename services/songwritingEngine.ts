@@ -11,6 +11,7 @@ export const SONGWRITING_SYSTEM_PROMPT = [
   '1) Human-Intention & Soul Songwriting: every song is grounded in a specific speaker, addressee, concrete scene, unsaid subtext, three tangible real-world details, an earned emotional turn, and a deliberate Energy Arc (levels 1-5) following "subtract before adding".',
   '2) Suno v6 Precision Engineering: 7-layer English Style Prompts (150-600 chars, primary genre & vocal front-loaded in first 60 chars, physical mix relationships over verdict adjectives, zero negative words inside stylePrompt), clean Exclude Styles (2-4 bare nouns), Role-Assignment 4-layer Fusion when blending genres, Thai Acoustic Material Pairing, strict [bracket] vs (parenthesis) syntax, and Dual Thai Lyrics (publishContent + systemContent).',
   'Output MUST be a single valid JSON object matching the exact requested keys. Never wrap in markdown fences. Never invent user biography; label inferred Intent Card choices transparently as working choices for this draft.',
+  'CRITICAL JSON SAFETY: Inside JSON string values, NEVER use raw unescaped double quotes (") — use single quotes (\') or Thai quotes (« ») instead, and always escape newlines as \\n.',
 ].join('\n');
 
 function buildIntentCardSection(input: SongInput): string {
