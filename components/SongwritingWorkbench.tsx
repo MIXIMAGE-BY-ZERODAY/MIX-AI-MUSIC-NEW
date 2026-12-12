@@ -48,7 +48,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
   };
 
   const iconUrl = `${import.meta.env.BASE_URL}images/site-icon.jpg`;
-  const heroUrl = `${import.meta.env.BASE_URL}images/hero-og.jpg`;
+  const bannerUrl = `${import.meta.env.BASE_URL}images/workbench-banner.jpg`;
 
   return <>
     <header className="workbench-header">
@@ -141,7 +141,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
         </div>
         <div className="workbench-form-scroll">
           <div className="workbench-hero-banner" aria-label="MIX IMAGE ART&AUDIO Studio Banner">
-            <img src={heroUrl} alt="MIX IMAGE ART&AUDIO Songwriting Studio" />
+            <img src={bannerUrl} alt="MIX IMAGE NATTANONT — Art · Audio · AI Studio" />
             <div className="workbench-hero-badge">DEEPSEEK · SUNO v6 · FIREBASE REALTIME</div>
           </div>
           <LyricForm compact onGenerate={onGenerate} onCreateSong={createSongInSuno} canCreateSong={Boolean(state.currentLyric)} isGenerating={state.isGenerating}
