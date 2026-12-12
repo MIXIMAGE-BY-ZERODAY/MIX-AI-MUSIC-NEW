@@ -309,6 +309,38 @@ body:has(.workbench-shell) { margin: 0; overflow: hidden; background: #111315; }
 .workbench-form-scroll { min-height: 0; flex: 1; overflow: auto; padding: 13px 17px 4px; scrollbar-width: thin; scrollbar-color: #707476 transparent; }
 .workbench-form-scroll::-webkit-scrollbar { width: 5px; }
 .workbench-form-scroll::-webkit-scrollbar-thumb { border-radius: 9px; background: #737779; }
+.workbench-hero-banner {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  margin-bottom: 11px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #4e5356;
+  background: #141719;
+  box-shadow: inset 0 1px #ffffff24, 0 2px 6px #0006;
+}
+.workbench-hero-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+.workbench-hero-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 195, 130, 0.45);
+  background: rgba(14, 17, 19, 0.82);
+  color: #e5c382;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
+}
 .workbench-error { flex: none; margin: 3px 16px 5px; padding: 8px 10px; border: 1px solid #8e4e45; border-radius: 5px; background: #371e1a; color: #f5d2cb; font-size: 11px; }
 .compact-song-form { display: flex; flex-direction: column; gap: 11px; min-height: 100%; }
 .compact-label { display: block; color: #292e30; font-size: 10px; line-height: 1.2; font-weight: 850; letter-spacing: .045em; }

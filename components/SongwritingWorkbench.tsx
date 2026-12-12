@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Check, ChevronRight, Copy, Download, FilePlus2, Folder, HelpCircle, KeyRound, Lightbulb, LockKeyhole, LogIn, LogOut, Music2, PenLine, Settings2, WandSparkles } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Copy, Download, FilePlus2, Folder, HelpCircle, KeyRound, Lightbulb, LockKeyhole, LogIn, LogOut, PenLine, Settings2, WandSparkles } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { AppState, GeneratedLyric, SongInput } from '../types';
 import LyricForm from './LyricForm';
@@ -47,10 +47,13 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
     }
   };
 
+  const iconUrl = `${import.meta.env.BASE_URL}images/site-icon.jpg`;
+  const heroUrl = `${import.meta.env.BASE_URL}images/hero-og.jpg`;
+
   return <>
     <header className="workbench-header">
       <div className="workbench-brand">
-        <div className="workbench-brand-mark"><Music2 size={20} /></div>
+        <div className="workbench-brand-mark overflow-hidden p-0"><img src={iconUrl} alt="MIX IMAGE ART&AUDIO" className="w-full h-full object-cover" /></div>
         <div><div className="workbench-brand-name">MIX IMAGE ART&amp;AUDIO</div><div className="workbench-brand-caption">SONGWRITING STUDIO</div></div>
       </div>
       <div className="workbench-current"><span className="workbench-overline">WORKSPACE</span><span className="workbench-current-name">{state.currentLyric?.title || 'เพลงใหม่ — เริ่มจากไอเดียของคุณ'}</span></div>
@@ -108,6 +111,10 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
           <div className="workbench-steps"><span className="active">โจทย์เพลง</span><i /><span>สร้างร่าง</span><i /><span>ปรับแต่ง</span></div>
         </div>
         <div className="workbench-form-scroll">
+          <div className="workbench-hero-banner" aria-label="MIX IMAGE ART&AUDIO Studio Banner">
+            <img src={heroUrl} alt="MIX IMAGE ART&AUDIO Songwriting Studio" />
+            <div className="workbench-hero-badge">DEEPSEEK · SUNO v6 · FIREBASE REALTIME</div>
+          </div>
           <LyricForm compact onGenerate={onGenerate} onCreateSong={createSongInSuno} canCreateSong={Boolean(state.currentLyric)} isGenerating={state.isGenerating}
             externalTheme={externalTheme} externalLyrics={externalLyrics} externalMode={externalMode} selectedGenreTrigger={selectedGenreTrigger}
             onOpenStyleModal={onOpenStyles} onOpenInspirationModal={onOpenIdeas} />

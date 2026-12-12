@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyRound, Music2 } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { createStudioPinSession, verifyStudioPin } from '../services/accessService';
 
 interface Props {
@@ -48,13 +48,23 @@ const PinGate: React.FC<Props> = ({ checking, onAuthorized }) => {
     if (nextPin.length === 6) void verifyPin(nextPin);
   };
 
+  const iconUrl = `${import.meta.env.BASE_URL}images/site-icon.jpg`;
+  const heroUrl = `${import.meta.env.BASE_URL}images/hero-og.jpg`;
+
   return (
-    <main className="pin-gate-screen">
+    <main
+      className="pin-gate-screen"
+      style={{
+        backgroundImage: `linear-gradient(135deg, rgba(13, 16, 18, 0.84) 0%, rgba(20, 24, 26, 0.72) 55%, rgba(13, 16, 18, 0.9) 100%), url("${heroUrl}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
       <section className="pin-gate-panel" aria-labelledby="pin-gate-title">
         <div className="pin-gate-stud pin-gate-stud-left" aria-hidden="true" />
         <div className="pin-gate-stud pin-gate-stud-right" aria-hidden="true" />
         <div className="pin-gate-brand">
-          <span className="pin-gate-brand-mark"><Music2 size={20} /></span>
+          <span className="pin-gate-brand-mark overflow-hidden p-0"><img src={iconUrl} alt="MIX IMAGE ART&AUDIO" className="w-full h-full object-cover" /></span>
           <span><strong>MIX IMAGE ART&amp;AUDIO</strong><small>SONGWRITING STUDIO</small></span>
         </div>
         <div className="pin-gate-rule" />
