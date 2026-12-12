@@ -1,41 +1,41 @@
 import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  onSnapshot,
-  orderBy,
-  query,
+  get,
+  onValue,
+  ref,
+  remove,
   serverTimestamp,
-  setDoc,
-  writeBatch,
+  set,
   type Unsubscribe,
-} from 'firebase/firestore';
+} from 'firebase/database';
 import { logEvent } from 'firebase/analytics';
 import type { User } from 'firebase/auth';
 import type { GeneratedLyric } from '../types';
-import { db, initFirebaseAnalytics } from './firebaseApp';
+import { initFirebaseAnalytics, rtdb } from './firebaseApp';
 
-export { db };
+export { rtdb };
 
-function sanitizeForFirestore<T>(value: T): T {
+function safeRtdbKey(rawKey: string): string {
+  return String(rawKey || Date.now()).replace(/[.#$\[\]/]/g, '_');
+}
+
+function sanitizeForRtdb<T>(value: T): T {
   if (Array.isArray(value)) {
     return value
       .filter((item) => item !== undefined)
-      .map((item) => sanitizeForFirestore(item)) as unknown as T;
+      .map((item) => sanitizeForRtdb(item)) as unknown as T;
   }
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       if (v === undefined) continue;
-      out[k] = sanitizeForFirestore(v);
+      out[k] = sanitizeForRtdb(v);
     }
     return out as T;
   }
   return value;
 }
 
-function mapDocToLyric(idFallback: string, data: Record<string, any>): GeneratedLyric {
+function mapRecordToLyric(idFallback: string, data: Record<string, any>): GeneratedLyric {
   const normalizedContent = typeof data.systemContent === 'string' && data.systemContent.length > 0
     ? data.systemContent
     : (typeof data.content === 'string' ? data.content : '');
@@ -81,13 +81,13 @@ function mapDocToLyric(idFallback: string, data: Record<string, any>): Generated
 export function formatFirestoreError(error: unknown): string {
   const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code) : '';
   const message = error instanceof Error ? error.message : String(error || '');
-  if (code === 'permission-denied' || /PERMISSION_DENIED/i.test(message)) {
-    return 'ไม่มีสิทธิ์เข้าถึง Cloud Firestore (ตรวจสอบว่าเปิด Firestore Database และเผยแพร่ firestore.rules แล้ว)';
+  if (code === 'PERMISSION_DENIED' || code === 'permission-denied' || /permission_denied/i.test(message)) {
+    return 'ไม่มีสิทธิ์เขียน/อ่าน Realtime Database (ตั้งค่า Rules ใน Firebase > Realtime Database > Rules สำหรับ /users/$uid)';
   }
-  if (code === 'unavailable') {
-    return 'เครือข่ายขาดการเชื่อมต่อ ชิ้นงานถูกแคชในเครื่องและจะซิงค์อัตโนมัติเมื่อออนไลน์';
+  if (code === 'NETWORK_ERROR' || code === 'unavailable') {
+    return 'เครือข่ายขาดการเชื่อมต่อ ข้อมูลยังเก็บในเครื่องและจะซิงค์เมื่อออนไลน์';
   }
-  return message || 'เชื่อมต่อ Cloud Firestore ไม่สำเร็จ';
+  return message || 'เชื่อมต่อ Firebase Realtime Database ไม่สำเร็จ';
 }
 
 export async function logStudioAnalyticsEvent(eventName: string, params?: Record<string, string | number | boolean>): Promise<void> {
@@ -103,26 +103,26 @@ export async function logStudioAnalyticsEvent(eventName: string, params?: Record
 
 export const saveUserProfileToFirestore = async (user: User): Promise<void> => {
   try {
-    const userRef = doc(db, 'users', user.uid);
-    await setDoc(
-      userRef,
-      sanitizeForFirestore({
+    const profileRef = ref(rtdb, `users/${user.uid}/profile`);
+    await set(
+      profileRef,
+      sanitizeForRtdb({
         email: user.email || '',
         displayName: user.displayName || '',
         photoURL: user.photoURL || '',
         lastLoginAt: serverTimestamp(),
-      }),
-      { merge: true }
+      })
     );
   } catch (error) {
-    console.warn('Could not update user profile in Firestore:', error);
+    console.warn('Could not update user profile in Realtime Database:', error);
   }
 };
 
 export const saveSongToFirestore = async (userId: string, lyric: GeneratedLyric) => {
-  const songDocRef = doc(db, 'users', userId, 'songs', lyric.id);
-  const payload = sanitizeForFirestore({
-    id: lyric.id,
+  const safeId = safeRtdbKey(lyric.id);
+  const songRef = ref(rtdb, `users/${userId}/songs/${safeId}`);
+  const payload = sanitizeForRtdb({
+    id: safeId,
     title: lyric.title,
     stylePrompt: lyric.stylePrompt || '',
     excludeStyles: lyric.excludeStyles || '',
@@ -150,35 +150,38 @@ export const saveSongToFirestore = async (userId: string, lyric: GeneratedLyric)
     input: lyric.input,
   });
 
-  await setDoc(songDocRef, payload, { merge: true });
+  await set(songRef, payload);
   return true;
 };
 
 /**
- * Subscribe to user's songs collection in real time using Firestore onSnapshot.
+ * Subscribe to user's songs in Firebase Realtime Database via onValue().
  */
 export const subscribeToUserSongs = (
   userId: string,
   onSongs: (songs: GeneratedLyric[], meta: { fromCache: boolean; hasPendingWrites: boolean }) => void,
   onError?: (friendlyError: string) => void
 ): Unsubscribe => {
-  const songsCol = collection(db, 'users', userId, 'songs');
-  const q = query(songsCol, orderBy('timestamp', 'desc'));
+  const songsRef = ref(rtdb, `users/${userId}/songs`);
 
-  return onSnapshot(
-    q,
-    { includeMetadataChanges: true },
+  return onValue(
+    songsRef,
     (snapshot) => {
-      const songs = snapshot.docs.map((docSnap) =>
-        mapDocToLyric(docSnap.id, docSnap.data() as Record<string, any>)
-      );
+      const val = snapshot.val() as Record<string, Record<string, any>> | null;
+      const songs: GeneratedLyric[] = val
+        ? Object.entries(val)
+          .filter(([, item]) => item && typeof item === 'object')
+          .map(([key, item]) => mapRecordToLyric(key, item))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+        : [];
+
       onSongs(songs, {
-        fromCache: snapshot.metadata.fromCache,
-        hasPendingWrites: snapshot.metadata.hasPendingWrites,
+        fromCache: false,
+        hasPendingWrites: false,
       });
     },
     (error) => {
-      console.error('Firestore real-time subscription error:', error);
+      console.error('Firebase Realtime Database subscription error:', error);
       onError?.(formatFirestoreError(error));
     }
   );
@@ -186,28 +189,26 @@ export const subscribeToUserSongs = (
 
 export const fetchUserSongsFromFirestore = async (userId: string): Promise<GeneratedLyric[]> => {
   try {
-    const songsCol = collection(db, 'users', userId, 'songs');
-    const q = query(songsCol, orderBy('timestamp', 'desc'));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((docSnap) => mapDocToLyric(docSnap.id, docSnap.data() as Record<string, any>));
+    const snapshot = await get(ref(rtdb, `users/${userId}/songs`));
+    const val = snapshot.val() as Record<string, Record<string, any>> | null;
+    if (!val) return [];
+    return Object.entries(val)
+      .filter(([, item]) => item && typeof item === 'object')
+      .map(([key, item]) => mapRecordToLyric(key, item))
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   } catch (error) {
-    console.error('Error fetching songs from Firestore:', error);
+    console.error('Error fetching songs from Realtime Database:', error);
     return [];
   }
 };
 
 export const deleteSongFromFirestore = async (userId: string, songId: string) => {
-  const songDocRef = doc(db, 'users', userId, 'songs', songId);
-  await deleteDoc(songDocRef);
+  const safeId = safeRtdbKey(songId);
+  await remove(ref(rtdb, `users/${userId}/songs/${safeId}`));
   return true;
 };
 
-export const clearUserSongsFromFirestore = async (userId: string, songIds: string[]) => {
-  if (songIds.length === 0) return true;
-  const batch = writeBatch(db);
-  for (const id of songIds) {
-    batch.delete(doc(db, 'users', userId, 'songs', id));
-  }
-  await batch.commit();
+export const clearUserSongsFromFirestore = async (userId: string, _songIds: string[]) => {
+  await remove(ref(rtdb, `users/${userId}/songs`));
   return true;
 };

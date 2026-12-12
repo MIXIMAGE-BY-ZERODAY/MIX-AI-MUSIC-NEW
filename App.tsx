@@ -448,7 +448,7 @@ const App: React.FC = () => {
     if (pinAccess !== 'unlocked' || !user) return;
 
     setCloudSyncStatus('connecting');
-    setCloudSyncNote('กำลังเชื่อม Firestore เรียลไทม์…');
+    setCloudSyncNote('กำลังเชื่อม Firebase Realtime DB…');
     void saveUserProfileToFirestore(user);
 
     const unsubscribe = subscribeToUserSongs(

@@ -1,9 +1,9 @@
 {
-  "apiKey": "AIzaSyBh3Rpao0YRiMZFjL-Z04bGP6hYJtJ9IXQ",
-  "authDomain": "mix-songwriting-studio.firebaseapp.com",
-  "projectId": "mix-songwriting-studio",
-  "storageBucket": "mix-songwriting-studio.firebasestorage.app",
-  "messagingSenderId": "294293941755",
-  "appId": "1:294293941755:web:44e3a360c1a887098def5e",
-  "measurementId": "G-3Z1V1GGMW9"
+  "apiKey": "AIzaSyAi7uk1NENAmTSxiYKv5G8KrcTp_Wdat6Y",
+  "authDomain": "mix-image-ai-music.firebaseapp.com",
+  "databaseURL": "https://mix-image-ai-music-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "mix-image-ai-music",
+  "storageBucket": "mix-image-ai-music.firebasestorage.app",
+  "messagingSenderId": "541290459434",
+  "appId": "1:541290459434:web:6eda52a7ddf49c298b2e53"
 }
