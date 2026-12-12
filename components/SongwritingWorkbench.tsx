@@ -6,6 +6,8 @@ import LyricForm from './LyricForm';
 
 interface Props {
   state: AppState; user: User | null; exampleLyric: GeneratedLyric; hasDeepSeekKey: boolean;
+  cloudSyncStatus?: 'local' | 'connecting' | 'synced' | 'offline-cache' | 'error';
+  cloudSyncNote?: string;
   externalTheme: string; externalLyrics: string; externalMode: 'create'|'tune'|'complete';
   selectedGenreTrigger?: string;
   onGenerate: (input: SongInput) => void; onNewSong: () => void;
@@ -17,7 +19,7 @@ interface Props {
 
 const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, externalTheme, externalLyrics, externalMode,
   selectedGenreTrigger, onGenerate, onNewSong, onSelectLyric, onOpenLyric, onOpenHistory, onRefineLyric, onDownload,
-  hasDeepSeekKey, onOpenHelp, onOpenStyles, onOpenIdeas, onOpenGuide, onOpenSettings, onLogin, onLogout, onLock }) => {
+  hasDeepSeekKey, cloudSyncStatus = 'local', cloudSyncNote, onOpenHelp, onOpenStyles, onOpenIdeas, onOpenGuide, onOpenSettings, onLogin, onLogout, onLock }) => {
   const [copied, setCopied] = useState(false);
   const lyric = state.currentLyric || exampleLyric;
   const isSample = !state.currentLyric;
@@ -81,7 +83,23 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
             <span className="workbench-recent-copy"><span className="workbench-recent-name">{item.title}</span><span className="workbench-recent-meta">{item.input.genre} · {new Date(item.timestamp).toLocaleDateString('th-TH')}</span></span>
           </button>)}
         </div>
-        <div className="workbench-sidebar-bottom"><div className="workbench-storage-label"><span>พื้นที่ทำงาน</span><span>บันทึกอัตโนมัติ</span></div><p>ร่างเพลงจะแสดงที่นี่หลังสร้างเสร็จ</p></div>
+        <div className="workbench-sidebar-bottom">
+          <div className="workbench-storage-label">
+            <span>Firebase Realtime</span>
+            <span>
+              {cloudSyncStatus === 'synced'
+                ? 'ซิงค์เรียลไทม์'
+                : cloudSyncStatus === 'connecting'
+                  ? 'กำลังเชื่อม…'
+                  : cloudSyncStatus === 'offline-cache'
+                    ? 'แคชออฟไลน์'
+                    : cloudSyncStatus === 'error'
+                      ? 'รอตั้งค่าคลาวด์'
+                      : 'เฉพาะเครื่อง'}
+            </span>
+          </div>
+          <p>{cloudSyncNote || 'ร่างเพลงจะแสดงที่นี่หลังสร้างเสร็จ'}</p>
+        </div>
       </aside>
 
       <section className="workbench-panel workbench-brief-panel">

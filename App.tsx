@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SongInput, GeneratedLyric, AppState } from './types';
 import LyricForm from './components/LyricForm';
 import SongwritingWorkbench from './components/SongwritingWorkbench';
@@ -22,7 +22,16 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
 import { googleSignIn, initAuth, logout } from './services/googleAuthService';
-import { saveSongToFirestore, fetchUserSongsFromFirestore, deleteSongFromFirestore } from './services/firebaseDbService';
+import {
+  clearUserSongsFromFirestore,
+  deleteSongFromFirestore,
+  formatFirestoreError,
+  logStudioAnalyticsEvent,
+  saveSongToFirestore,
+  saveUserProfileToFirestore,
+  subscribeToUserSongs,
+} from './services/firebaseDbService';
+import { initFirebaseAnalytics } from './services/firebaseApp';
 import { normalizeSunoLyrics } from './services/sunoFormatting';
 
 const SAMPLE_RECENT_SONGS: Array<{
@@ -331,6 +340,10 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [hasDeepSeekKey, setHasDeepSeekKey] = useState(() => Boolean(getSavedDeepSeekApiKey()));
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<'local' | 'connecting' | 'synced' | 'offline-cache' | 'error'>('local');
+  const [cloudSyncNote, setCloudSyncNote] = useState<string>('บันทึกในเบราว์เซอร์ (เข้าสู่ระบบเพื่อซิงค์คลาวด์)');
+  const mergedInitialCloudUidRef = useRef<string | null>(null);
+  const historyRef = useRef<GeneratedLyric[]>([]);
 
   const [activeThemeInput, setActiveThemeInput] = useState<string>('');
   const [activeLyricsInput, setActiveLyricsInput] = useState<string>('');
@@ -403,50 +416,103 @@ const App: React.FC = () => {
     setPinAccess(hasStudioPinSession() ? 'unlocked' : 'locked');
   }, []);
 
-  // Keep cloud sync active for an already signed-in Firebase session; API settings are separate.
+  useEffect(() => {
+    void initFirebaseAnalytics();
+  }, []);
+
+  useEffect(() => {
+    historyRef.current = state.history;
+  }, [state.history]);
+
+  // Keep Firebase Auth state active across reloads
   useEffect(() => {
     if (pinAccess !== 'unlocked') return;
     const unsubscribe = initAuth(
-      async (currentUser, token) => {
+      (currentUser, token) => {
         setUser(currentUser);
         setAuthToken(token);
-        if (currentUser) {
-          try {
-            const cloudSongs = await fetchUserSongsFromFirestore(currentUser.uid);
-            if (cloudSongs && cloudSongs.length > 0) {
-              setState(prev => {
-                const combined = [...cloudSongs];
-                // Keep local songs not yet on cloud
-                prev.history.forEach(h => {
-                  if (!combined.some(c => c.id === h.id)) {
-                    combined.push(h);
-                  }
-                });
-                return { ...prev, history: combined };
-              });
-            }
-          } catch (err) {
-            console.error("Failed to load songs from Firestore", err);
-          }
-        }
       },
       () => {
         setUser(null);
         setAuthToken(null);
+        mergedInitialCloudUidRef.current = null;
+        setCloudSyncStatus('local');
+        setCloudSyncNote('บันทึกในเบราว์เซอร์ (เข้าสู่ระบบเพื่อซิงค์คลาวด์)');
       }
     );
     return () => unsubscribe();
   }, [pinAccess]);
 
+  // Real-time Cloud Firestore subscription when signed in
+  useEffect(() => {
+    if (pinAccess !== 'unlocked' || !user) return;
+
+    setCloudSyncStatus('connecting');
+    setCloudSyncNote('กำลังเชื่อม Firestore เรียลไทม์…');
+    void saveUserProfileToFirestore(user);
+
+    const unsubscribe = subscribeToUserSongs(
+      user.uid,
+      (cloudSongs, meta) => {
+        if (mergedInitialCloudUidRef.current !== user.uid) {
+          mergedInitialCloudUidRef.current = user.uid;
+          const localOnly = historyRef.current.filter(
+            (localItem) => !cloudSongs.some((cloudItem) => cloudItem.id === localItem.id)
+          );
+          if (localOnly.length > 0) {
+            for (const item of localOnly) {
+              void saveSongToFirestore(user.uid, item).catch((err) => {
+                console.warn('Initial local->cloud song sync failed:', err);
+              });
+            }
+          }
+          const combined = [...cloudSongs, ...localOnly]
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+            .slice(0, 50);
+          setState((prev) => ({ ...prev, history: combined }));
+        } else {
+          setState((prev) => {
+            const nextHistory = cloudSongs.slice(0, 50);
+            const updatedCurrent = prev.currentLyric
+              ? nextHistory.find((item) => item.id === prev.currentLyric?.id) ?? prev.currentLyric
+              : null;
+            return {
+              ...prev,
+              history: nextHistory,
+              currentLyric: updatedCurrent,
+            };
+          });
+        }
+
+        if (meta.fromCache) {
+          setCloudSyncStatus('offline-cache');
+          setCloudSyncNote(meta.hasPendingWrites ? 'กำลังรอส่งขึ้น Firestore…' : 'อ่านจากแคชออฟไลน์ (Firestore)');
+        } else {
+          setCloudSyncStatus('synced');
+          setCloudSyncNote(meta.hasPendingWrites ? 'กำลังบันทึกขึ้นคลาวด์…' : `ซิงค์เรียลไทม์ (${cloudSongs.length} เพลง)`);
+        }
+      },
+      (friendlyError) => {
+        setCloudSyncStatus('error');
+        setCloudSyncNote(friendlyError);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [pinAccess, user]);
+
   const handleLogin = async () => {
+    setState((prev) => ({ ...prev, error: null }));
     try {
       const result = await googleSignIn();
-      if (result) {
-        setUser(result.user);
-        setAuthToken(result.accessToken);
-      }
+      setUser(result.user);
+      setAuthToken(result.accessToken);
+      void logStudioAnalyticsEvent('login', { method: 'google' });
     } catch (err) {
-      console.warn('Google sign-in failed:', err);
+      const msg = err instanceof Error ? err.message : 'เข้าสู่ระบบ Google ไม่สำเร็จ';
+      setCloudSyncStatus('error');
+      setCloudSyncNote(msg);
+      setState((prev) => ({ ...prev, error: msg }));
     }
   };
 
@@ -455,6 +521,9 @@ const App: React.FC = () => {
       await logout();
       setUser(null);
       setAuthToken(null);
+      mergedInitialCloudUidRef.current = null;
+      setCloudSyncStatus('local');
+      setCloudSyncNote('บันทึกในเบราว์เซอร์ (เข้าสู่ระบบเพื่อซิงค์คลาวด์)');
     } catch (err) {
       console.warn('Google logout failed:', err);
     }
@@ -547,12 +616,20 @@ const App: React.FC = () => {
         error: null
       }));
 
-      // If user is signed in, persist to Firestore
+      // If user is signed in, persist to Firestore (real-time snapshot also updates automatically)
       if (user) {
         saveSongToFirestore(user.uid, newLyric).catch(err => {
           console.warn("Auto-save to Firestore failed:", err);
+          setCloudSyncStatus('error');
+          setCloudSyncNote(formatFirestoreError(err));
         });
       }
+
+      void logStudioAnalyticsEvent('song_generated', {
+        genre: input.genre,
+        mode: input.mode || 'create',
+        model: generated.modelUsed || 'deepseek-chat',
+      });
 
       setIsLyricModalOpen(false);
 
@@ -605,6 +682,8 @@ const App: React.FC = () => {
         state={state}
         user={user}
         hasDeepSeekKey={hasDeepSeekKey}
+        cloudSyncStatus={cloudSyncStatus}
+        cloudSyncNote={cloudSyncNote}
         exampleLyric={FORMATTED_SAMPLE_RECENT_SONGS[0].rawItem}
         externalTheme={activeThemeInput}
         externalLyrics={activeLyricsInput}
@@ -921,7 +1000,13 @@ const App: React.FC = () => {
               <button 
                 onClick={() => {
                   if (confirm("คุณต้องการลบประวัติทั้งหมดใช่หรือไม่?")) {
+                    const idsToDelete = state.history.map((item) => item.id);
                     setState(prev => ({ ...prev, history: [], currentLyric: null }));
+                    if (user && idsToDelete.length > 0) {
+                      clearUserSongsFromFirestore(user.uid, idsToDelete).catch((err) => {
+                        console.warn('Clear Firestore history failed:', err);
+                      });
+                    }
                   }
                 }}
                 className="w-full py-2 bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-800/40 rounded-xl text-xs font-bold transition cursor-pointer mt-4"
