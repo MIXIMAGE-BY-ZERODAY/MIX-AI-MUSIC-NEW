@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Check, ChevronRight, Copy, Download, FilePlus2, Folder, HelpCircle, KeyRound, Lightbulb, LockKeyhole, LogIn, LogOut, PenLine, Settings2, WandSparkles } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Copy, Download, ExternalLink, FilePlus2, Folder, HelpCircle, KeyRound, Lightbulb, LockKeyhole, LogIn, LogOut, PenLine, Settings2, Sliders, Video, WandSparkles } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { AppState, GeneratedLyric, SongInput } from '../types';
 import LyricForm from './LyricForm';
@@ -56,7 +56,36 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
         <div className="workbench-brand-mark overflow-hidden p-0"><img src={iconUrl} alt="MIX IMAGE ART&AUDIO" className="w-full h-full object-cover" /></div>
         <div><div className="workbench-brand-name">MIX IMAGE ART&amp;AUDIO</div><div className="workbench-brand-caption">SONGWRITING STUDIO</div></div>
       </div>
-      <div className="workbench-current"><span className="workbench-overline">WORKSPACE</span><span className="workbench-current-name">{state.currentLyric?.title || 'เพลงใหม่ — เริ่มจากไอเดียของคุณ'}</span></div>
+      <div className="workbench-current">
+        <div className="workbench-current-info">
+          <span className="workbench-overline">WORKSPACE</span>
+          <span className="workbench-current-name">{state.currentLyric?.title || 'เพลงใหม่ — เริ่มจากไอเดียของคุณ'}</span>
+        </div>
+        <nav className="workbench-suite-links" aria-label="เครื่องมือผลิตเพลงและ VDO ต่อเนื่อง">
+          <a
+            href="https://miximage-by-zeroday.github.io/zeroday-m-ai-mastering-console/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="workbench-suite-btn"
+            title="เปิดหน้ามาสเตอร์ริ่งเสียง (Mastering Console)"
+          >
+            <Sliders size={14} />
+            <span>มาสเตอร์ริ่ง</span>
+            <ExternalLink size={11} className="opacity-70" />
+          </a>
+          <a
+            href="https://miximage-by-zeroday.github.io/miximage-sync-studio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="workbench-suite-btn"
+            title="เปิดหน้าทำวิดีโอ (VDO Sync Studio)"
+          >
+            <Video size={14} />
+            <span>ทำ VDO</span>
+            <ExternalLink size={11} className="opacity-70" />
+          </a>
+        </nav>
+      </div>
       <div className="workbench-header-actions">
         <span className="workbench-engine"><span className="workbench-status-dot" /> {hasDeepSeekKey ? 'DeepSeek พร้อมใช้' : 'ตั้งค่า DeepSeek API'}</span>
         <button className="workbench-icon-button" onClick={onOpenGuide} title="คู่มือแต่งเพลง"><BookOpen size={17} /></button>
