@@ -25,6 +25,13 @@ export interface SoulGateScore {
   overallNote?: string;
 }
 
+export interface EnergyPlanStep {
+  section: string;
+  level: number;
+  instruments: string;
+  vocal: string;
+}
+
 export interface ValidationIssue {
   gate: 1 | 2 | 3 | 4 | 5 | 6;
   severity: 'info' | 'warning' | 'fixed';
@@ -85,6 +92,9 @@ export interface GeneratedLyric {
   systemContent?: string;
   songAnalysis?: string;
   intentCard?: SongIntentCard;
+  energyPlan?: EnergyPlanStep[];
+  identityAnchorSuggestion?: string;
+  iterationTip?: string;
   soulGate?: SoulGateScore;
   validationReport?: ValidationReport;
   recommendedBpm?: number;

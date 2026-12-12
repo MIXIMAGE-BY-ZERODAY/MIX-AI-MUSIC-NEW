@@ -78,6 +78,9 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
   const validationReport = lyric.validationReport;
   const soulGate = lyric.soulGate;
   const intentCard = lyric.intentCard;
+  const energyPlan = lyric.energyPlan;
+  const identityAnchorSuggestion = lyric.identityAnchorSuggestion;
+  const iterationTip = lyric.iterationTip;
 
   const songAnalysisText = lyric.songAnalysis || buildDefaultSongAnalysis(lyric);
 
@@ -455,6 +458,51 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
 
         </div>
 
+        {/* Energy Plan (1-5) + Identity Anchor & Iteration Tip */}
+        {energyPlan && energyPlan.length > 0 && (
+          <div className="skeuo-inset rounded-xl p-4 space-y-2.5 border border-[#1f4939]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#e5c382] flex items-center gap-1.5">
+                <Layers size={14} />
+                <span>แผนพลังงานรายท่อน (Energy Arc 1–5 · กฎลบก่อนเพิ่ม)</span>
+              </span>
+              <span className="text-[10px] font-mono text-[#8cb8a6]">R-07 / Ch. 6.3</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+              {energyPlan.map((step, idx) => (
+                <div key={`ep-${idx}`} className="p-2.5 rounded-lg bg-[#081510] border border-[#173529] space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-[#faebd0]">{step.section}</strong>
+                    <span className="text-[10px] font-mono text-[#e5c382]">Lv.{step.level}/5</span>
+                  </div>
+                  <div className="w-full bg-[#132a21] h-1.5 rounded-full overflow-hidden">
+                    <div className="bg-gradient-to-r from-[#52b788] to-[#e5c382] h-full" style={{ width: `${(step.level / 5) * 100}%` }} />
+                  </div>
+                  <p className="text-[10px] text-[#cde0d7]"><strong>ดนตรี:</strong> {step.instruments}</p>
+                  <p className="text-[10px] text-[#8cb8a6]"><strong>เสียงร้อง:</strong> {step.vocal}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(identityAnchorSuggestion || iterationTip) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+            {identityAnchorSuggestion && (
+              <div className="skeuo-inset rounded-xl p-3.5 border border-[#1f4939] space-y-1">
+                <strong className="text-[#e5c382] block text-xs">Human Identity Anchor (R-12)</strong>
+                <p className="text-[#cde0d7] leading-relaxed">{identityAnchorSuggestion}</p>
+              </div>
+            )}
+            {iterationTip && (
+              <div className="skeuo-inset rounded-xl p-3.5 border border-[#1f4939] space-y-1">
+                <strong className="text-[#52b788] block text-xs">แผนทดสอบ &amp; ปรับแก้เฉพาะจุด (R-09 / R-10)</strong>
+                <p className="text-[#cde0d7] leading-relaxed">{iterationTip}</p>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* SOUL GATE (A-F) Quality Audit */}
         {soulGate && (
           <div className="skeuo-inset rounded-xl p-4 space-y-2.5 border border-[#1f4939]">
@@ -597,7 +645,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
                   : 'skeuo-btn-dark text-[#8cb8a6] hover:text-white'
               }`}
             >
-              🎛️ เนื้อเพลงสำหรับ Suno v6 (ออกเสียง + แท็ก)
+              🎛️ เนื้อเพลงสำหรับ Suno v6 (ฉบับอนุมัติ + แท็กการแสดง)
             </button>
             <button
               type="button"
@@ -608,7 +656,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
                   : 'skeuo-btn-dark text-[#8cb8a6] hover:text-white'
               }`}
             >
-              📄 เนื้อเพลงเผยแพร่ (สะกดถูกตามพจนานุกรม)
+              📄 เนื้อเพลงเผยแพร่ (ฉบับสะอาด)
             </button>
           </div>
           <span className="text-[10px] text-[#80a897] font-mono">

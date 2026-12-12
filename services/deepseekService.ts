@@ -1,4 +1,5 @@
 import type {
+  EnergyPlanStep,
   SongInput,
   SongIntentCard,
   SoulGateScore,
@@ -21,6 +22,9 @@ export interface GeneratedSong {
   systemContent: string;
   songAnalysis?: string;
   intentCard?: SongIntentCard;
+  energyPlan?: EnergyPlanStep[];
+  identityAnchorSuggestion?: string;
+  iterationTip?: string;
   soulGate?: SoulGateScore;
   validationReport: ValidationReport;
   recommendedBpm?: number;
@@ -288,6 +292,25 @@ function parseIntentCard(raw: unknown): SongIntentCard | undefined {
   return Object.values(card).some(Boolean) ? card : undefined;
 }
 
+function parseEnergyPlan(raw: unknown): EnergyPlanStep[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const steps: EnergyPlanStep[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const section = asOptionalString(obj.section);
+    if (!section) continue;
+    const rawLevel = typeof obj.level === 'number' && Number.isFinite(obj.level) ? Math.round(obj.level) : 3;
+    steps.push({
+      section,
+      level: Math.min(5, Math.max(1, rawLevel)),
+      instruments: asOptionalString(obj.instruments) || '-',
+      vocal: asOptionalString(obj.vocal) || '-',
+    });
+  }
+  return steps.length > 0 ? steps : undefined;
+}
+
 function parseSoulGate(raw: unknown): SoulGateScore | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const obj = raw as Record<string, unknown>;
@@ -384,6 +407,9 @@ export function parseAndValidateDeepSeekSong(
   );
 
   const intentCard = parseIntentCard(song.intentCard);
+  const energyPlan = parseEnergyPlan(song.energyPlan);
+  const identityAnchorSuggestion = asOptionalString(song.identityAnchorSuggestion);
+  const iterationTip = asOptionalString(song.iterationTip);
   const soulGate = parseSoulGate(song.soulGate);
   const rawAnalysis = asOptionalString(song.songAnalysis);
 
@@ -398,6 +424,9 @@ export function parseAndValidateDeepSeekSong(
     publishContent: validated.publishContent,
     systemContent: validated.systemContent,
     intentCard,
+    energyPlan,
+    identityAnchorSuggestion,
+    iterationTip,
     soulGate,
     validationReport: report,
     recommendedBpm: validated.recommendedBpm,
