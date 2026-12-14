@@ -35,45 +35,83 @@ function sanitizeForRtdb<T>(value: T): T {
   return value;
 }
 
+function safeString(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return fallback;
+}
+
 function mapRecordToLyric(idFallback: string, data: Record<string, any>): GeneratedLyric {
-  const normalizedContent = typeof data.systemContent === 'string' && data.systemContent.length > 0
-    ? data.systemContent
-    : (typeof data.content === 'string' ? data.content : '');
+  const sys = safeString(data.systemContent);
+  const raw = safeString(data.content);
+  const normalizedContent = sys.length > 0 ? sys : raw;
+  const pub = safeString(data.publishContent);
+
+  const rawInput = data.input && typeof data.input === 'object' ? data.input : {};
+  const rawEnergyPlan = Array.isArray(data.energyPlan)
+    ? data.energyPlan
+      .filter((s: unknown) => s && typeof s === 'object')
+      .map((s: Record<string, unknown>) => ({
+        section: safeString(s.section, 'Section'),
+        level: typeof s.level === 'number' && Number.isFinite(s.level) ? Math.min(5, Math.max(1, Math.round(s.level))) : 3,
+        instruments: safeString(s.instruments, '-'),
+        vocal: safeString(s.vocal, '-'),
+      }))
+    : undefined;
 
   return {
-    id: data.id || idFallback,
-    title: data.title || 'Untitled Song',
-    stylePrompt: data.stylePrompt || '',
-    excludeStyles: data.excludeStyles || '',
-    vocalGender: data.vocalGender || 'Not specified',
-    weirdness: typeof data.weirdness === 'number' ? data.weirdness : 30,
-    styleInfluence: typeof data.styleInfluence === 'number' ? data.styleInfluence : 70,
+    id: safeString(data.id, idFallback),
+    title: safeString(data.title, 'Untitled Song'),
+    stylePrompt: safeString(data.stylePrompt),
+    excludeStyles: safeString(data.excludeStyles),
+    vocalGender: safeString(data.vocalGender, 'Not specified'),
+    weirdness: typeof data.weirdness === 'number' && Number.isFinite(data.weirdness) ? data.weirdness : 30,
+    styleInfluence: typeof data.styleInfluence === 'number' && Number.isFinite(data.styleInfluence) ? data.styleInfluence : 70,
     content: normalizedContent,
-    publishContent: typeof data.publishContent === 'string' ? data.publishContent : normalizedContent,
+    publishContent: pub.length > 0 ? pub : normalizedContent,
     systemContent: normalizedContent,
-    songAnalysis: typeof data.songAnalysis === 'string' ? data.songAnalysis : '',
-    intentCard: data.intentCard || undefined,
-    energyPlan: Array.isArray(data.energyPlan) ? data.energyPlan : undefined,
-    identityAnchorSuggestion: typeof data.identityAnchorSuggestion === 'string' ? data.identityAnchorSuggestion : undefined,
-    iterationTip: typeof data.iterationTip === 'string' ? data.iterationTip : undefined,
-    soulGate: data.soulGate || undefined,
-    validationReport: data.validationReport || undefined,
-    recommendedBpm: typeof data.recommendedBpm === 'number' ? data.recommendedBpm : undefined,
+    songAnalysis: safeString(data.songAnalysis),
+    intentCard: data.intentCard && typeof data.intentCard === 'object' ? {
+      speaker: safeString(data.intentCard.speaker) || undefined,
+      addressee: safeString(data.intentCard.addressee) || undefined,
+      scene: safeString(data.intentCard.scene) || undefined,
+      unsaidSubtext: safeString(data.intentCard.unsaidSubtext) || undefined,
+      emotionalArc: safeString(data.intentCard.emotionalArc) || undefined,
+      concreteDetails: safeString(data.intentCard.concreteDetails) || undefined,
+      coreLine: safeString(data.intentCard.coreLine) || undefined,
+      mustNotBecome: safeString(data.intentCard.mustNotBecome) || undefined,
+    } : undefined,
+    energyPlan: rawEnergyPlan && rawEnergyPlan.length > 0 ? rawEnergyPlan : undefined,
+    identityAnchorSuggestion: safeString(data.identityAnchorSuggestion) || undefined,
+    iterationTip: safeString(data.iterationTip) || undefined,
+    soulGate: data.soulGate && typeof data.soulGate === 'object' ? {
+      intent: safeString(data.soulGate.intent, '-'),
+      story: safeString(data.soulGate.story, '-'),
+      emotionalArc: safeString(data.soulGate.emotionalArc, '-'),
+      performance: safeString(data.soulGate.performance, '-'),
+      humanTrace: safeString(data.soulGate.humanTrace, '-'),
+      technical: safeString(data.soulGate.technical, '-'),
+      overallNote: safeString(data.soulGate.overallNote) || undefined,
+    } : undefined,
+    validationReport: data.validationReport && typeof data.validationReport === 'object' ? data.validationReport : undefined,
+    recommendedBpm: typeof data.recommendedBpm === 'number' && Number.isFinite(data.recommendedBpm) ? data.recommendedBpm : undefined,
     recommendedModel: data.recommendedModel || undefined,
     recommendedMaxMode: typeof data.recommendedMaxMode === 'boolean' ? data.recommendedMaxMode : undefined,
-    recommendedVariety: typeof data.recommendedVariety === 'number' ? data.recommendedVariety : undefined,
-    recommendedDuration: typeof data.recommendedDuration === 'string' ? data.recommendedDuration : undefined,
-    modelUsed: typeof data.modelUsed === 'string' ? data.modelUsed : undefined,
-    timestamp: typeof data.timestamp === 'number' ? data.timestamp : Date.now(),
-    input: data.input || {
-      title: data.title || '',
-      genre: 'Pop',
-      moods: [],
-      language: 'Thai Only',
-      artist: '',
-      theme: '',
-      length: '3-4 min',
-      keywords: [],
+    recommendedVariety: typeof data.recommendedVariety === 'number' && Number.isFinite(data.recommendedVariety) ? data.recommendedVariety : undefined,
+    recommendedDuration: safeString(data.recommendedDuration) || undefined,
+    modelUsed: safeString(data.modelUsed) || undefined,
+    timestamp: typeof data.timestamp === 'number' && Number.isFinite(data.timestamp) ? data.timestamp : Date.now(),
+    input: {
+      title: safeString(rawInput.title, safeString(data.title)),
+      genre: safeString(rawInput.genre, 'Pop'),
+      moods: Array.isArray(rawInput.moods) ? rawInput.moods.filter((m: unknown) => typeof m === 'string') : [],
+      language: safeString(rawInput.language, 'Thai Only') as GeneratedLyric['input']['language'],
+      artist: safeString(rawInput.artist),
+      theme: safeString(rawInput.theme),
+      length: safeString(rawInput.length, '3-4 min') as GeneratedLyric['input']['length'],
+      keywords: Array.isArray(rawInput.keywords) ? rawInput.keywords.filter((k: unknown) => typeof k === 'string') : [],
+      mode: rawInput.mode,
+      sunoSettings: rawInput.sunoSettings,
     },
   };
 }

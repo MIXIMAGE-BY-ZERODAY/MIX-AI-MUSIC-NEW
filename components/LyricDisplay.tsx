@@ -74,7 +74,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
   const recommendedModel = lyric.recommendedModel || lyric.input?.sunoSettings?.model || 'v6-pro';
   const recommendedVariety = lyric.recommendedVariety ?? 0;
   const recommendedMaxMode = lyric.recommendedMaxMode ?? true;
-  const recommendedDuration = lyric.recommendedDuration || 'Auto';
+  const recommendedDuration = typeof lyric.recommendedDuration === 'string' && lyric.recommendedDuration.trim() ? lyric.recommendedDuration : 'Auto';
   const validationReport = lyric.validationReport;
   const soulGate = lyric.soulGate;
   const intentCard = lyric.intentCard;
@@ -597,10 +597,10 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
                 </span>
               )}
               <span className="text-[10px] bg-[#102920] text-[#a7d3c0] px-2 py-0.5 rounded uppercase font-bold tracking-tight border border-[#1f4e3c]">
-                {lyric.input.genre}
+                {lyric.input?.genre || 'Pop'}
               </span>
               <span className="text-[10px] bg-[#0c1e17] text-[#e5c382] px-2 py-0.5 rounded uppercase font-bold tracking-tight border border-[#275947]">
-                {lyric.input.artist}
+                {lyric.input?.artist || 'Not specified'}
               </span>
             </div>
           </div>

@@ -419,12 +419,30 @@ export const LyricForm: React.FC<LyricFormProps> = ({
       {formError&&<div className="compact-form-error">{formError}</div>}
       <div className="compact-submit-actions">
         <button type="submit" disabled={isGenerating} className="compact-submit compact-submit-lyrics">
-          {isGenerating?<span className="compact-spinner"/>:<Sparkles size={16}/>}
-          <span className="compact-submit-copy"><strong>{isGenerating?'กำลังเรียบเรียงเพลง…':input.mode==='tune'?'ปรับเนื้อเพลง':input.mode==='complete'?'แต่งต่อให้สมบูรณ์':'แต่งเนื้อเพลง'}</strong><small>DeepSeek · {activeDeepSeekModel === 'deepseek-reasoner' ? 'Reasoner' : 'Chat V3'}</small></span>
+          <span key={isGenerating ? 'busy-icon' : 'idle-icon'} className="inline-flex items-center">
+            {isGenerating ? <span className="compact-spinner" /> : <Sparkles size={16} />}
+          </span>
+          <span className="compact-submit-copy">
+            <strong>
+              <span key={isGenerating ? 'busy-label' : `idle-${input.mode}`}>
+                {isGenerating ? 'กำลังเรียบเรียงเพลง…' : input.mode === 'tune' ? 'ปรับเนื้อเพลง' : input.mode === 'complete' ? 'แต่งต่อให้สมบูรณ์' : 'แต่งเนื้อเพลง'}
+              </span>
+            </strong>
+            <small>DeepSeek · {activeDeepSeekModel === 'deepseek-reasoner' ? 'Reasoner' : 'Chat V3'}</small>
+          </span>
         </button>
         <button type="button" disabled={isGenerating || !canCreateSong} title={canCreateSong?'เปิด Suno พร้อมคัดลอกเนื้อเพลง':'แต่งเนื้อเพลงก่อน แล้วจึงส่งไปสร้างใน Suno'} onClick={handleCreateSong} className="compact-submit compact-submit-suno">
-          {sunoHandoffComplete?<Check size={16}/>:<Music size={16}/>}
-          <span className="compact-submit-copy"><strong>สร้างเพลง</strong><small>{canCreateSong?(sunoHandoffComplete?'คัดลอกแล้ว · วางใน Suno':'เปิด Suno พร้อมเนื้อเพลง'):'แต่งเนื้อเพลงก่อน'}</small></span>
+          <span key={sunoHandoffComplete ? 'copied-icon' : 'suno-icon'} className="inline-flex items-center">
+            {sunoHandoffComplete ? <Check size={16} /> : <Music size={16} />}
+          </span>
+          <span className="compact-submit-copy">
+            <strong>สร้างเพลง</strong>
+            <small>
+              <span key={canCreateSong ? (sunoHandoffComplete ? 'suno-copied' : 'suno-ready') : 'suno-wait'}>
+                {canCreateSong ? (sunoHandoffComplete ? 'คัดลอกแล้ว · วางใน Suno' : 'เปิด Suno พร้อมเนื้อเพลง') : 'แต่งเนื้อเพลงก่อน'}
+              </span>
+            </small>
+          </span>
         </button>
       </div>
       {showSunoAdvanced && createPortal(

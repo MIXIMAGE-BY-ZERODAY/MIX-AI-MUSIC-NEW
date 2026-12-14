@@ -273,7 +273,43 @@ async function repairBrokenJsonWithDeepSeek(apiKey: string, brokenText: string):
 }
 
 function asOptionalString(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (Array.isArray(value)) {
+    const joined = value
+      .map((item) => (typeof item === 'string' || typeof item === 'number' ? String(item).trim() : ''))
+      .filter(Boolean)
+      .join(', ');
+    return joined.length > 0 ? joined : undefined;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+  if (value && typeof value === 'object') {
+    const parts = Object.entries(value as Record<string, unknown>)
+      .map(([, v]) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : ''))
+      .filter(Boolean);
+    return parts.length > 0 ? parts.join(' — ') : undefined;
+  }
+  return undefined;
+}
+
+function asLyricsText(value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (Array.isArray(value)) {
+    const joined = value
+      .map((line) => (typeof line === 'string' ? line : ''))
+      .filter((line) => line.length > 0)
+      .join('\n')
+      .trim();
+    return joined.length > 0 ? joined : undefined;
+  }
+  return undefined;
 }
 
 function parseIntentCard(raw: unknown): SongIntentCard | undefined {
@@ -370,10 +406,12 @@ export function parseAndValidateDeepSeekSong(
   modelUsed: string
 ): GeneratedSong {
   const song = extractJsonFromModelText(responseText);
-  const rawSystem = asOptionalString(song.systemContent) || asOptionalString(song.content);
-  const rawPublish = asOptionalString(song.publishContent) || asOptionalString(song.content) || rawSystem;
+  const rawTitle = asOptionalString(song.title) || asOptionalString(input.title) || 'เพลงใหม่จาก DeepSeek';
+  const rawStylePrompt = asOptionalString(song.stylePrompt);
+  const rawSystem = asLyricsText(song.systemContent) || asLyricsText(song.content) || asLyricsText(song.publishContent);
+  const rawPublish = asLyricsText(song.publishContent) || asLyricsText(song.content) || rawSystem;
 
-  if (typeof song.title !== 'string' || !rawSystem || typeof song.stylePrompt !== 'string') {
+  if (!rawSystem || !rawStylePrompt) {
     throw new Error('DeepSeek ส่งข้อมูลเพลงไม่ครบ ลองใหม่อีกครั้ง');
   }
 
@@ -387,9 +425,9 @@ export function parseAndValidateDeepSeekSong(
 
   const { song: validated, report } = validateAndSanitizeSong(
     {
-      title: song.title.trim(),
-      stylePrompt: song.stylePrompt,
-      excludeStyles: typeof song.excludeStyles === 'string' ? song.excludeStyles : (input.excludeStyles || ''),
+      title: rawTitle,
+      stylePrompt: rawStylePrompt,
+      excludeStyles: asOptionalString(song.excludeStyles) || input.excludeStyles || '',
       vocalGender: asOptionalString(song.vocalGender) || input.sunoSettings?.vocalGender || input.vocalGender || 'Not specified',
       weirdness: rawWeirdness,
       styleInfluence: rawStyleInfluence,

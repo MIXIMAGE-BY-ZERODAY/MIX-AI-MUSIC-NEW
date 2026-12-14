@@ -335,6 +335,43 @@ const FORMATTED_SAMPLE_RECENT_SONGS = SAMPLE_RECENT_SONGS.map((song) => ({
   rawItem: { ...song.rawItem, content: normalizeSunoLyrics(song.rawItem.content) },
 }));
 
+const safeLyricInput = (raw: any, fallbackTitle = ''): SongInput => ({
+  title: typeof raw?.title === 'string' ? raw.title : fallbackTitle,
+  artist: typeof raw?.artist === 'string' ? raw.artist : '',
+  genre: typeof raw?.genre === 'string' && raw.genre.trim() ? raw.genre : 'Pop',
+  moods: Array.isArray(raw?.moods) ? raw.moods.filter((m: unknown) => typeof m === 'string') : [],
+  length: (typeof raw?.length === 'string' ? raw.length : '3-4 min') as SongInput['length'],
+  theme: typeof raw?.theme === 'string' ? raw.theme : '',
+  language: (typeof raw?.language === 'string' ? raw.language : 'Thai Only') as SongInput['language'],
+  keywords: Array.isArray(raw?.keywords) ? raw.keywords.filter((k: unknown) => typeof k === 'string') : [],
+  mode: raw?.mode,
+  sunoSettings: raw?.sunoSettings,
+});
+
+const sanitizeStoredLyric = (raw: any): GeneratedLyric | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  const rawText = typeof raw.systemContent === 'string' && raw.systemContent
+    ? raw.systemContent
+    : (typeof raw.content === 'string' ? raw.content : '');
+  const content = normalizeSunoLyrics(rawText);
+  const title = typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'เพลงที่บันทึกไว้';
+  return {
+    ...raw,
+    id: typeof raw.id === 'string' && raw.id ? raw.id : String(raw.timestamp || Date.now()),
+    title,
+    stylePrompt: typeof raw.stylePrompt === 'string' ? raw.stylePrompt : '',
+    excludeStyles: typeof raw.excludeStyles === 'string' ? raw.excludeStyles : '',
+    vocalGender: typeof raw.vocalGender === 'string' ? raw.vocalGender : 'Not specified',
+    weirdness: typeof raw.weirdness === 'number' && Number.isFinite(raw.weirdness) ? raw.weirdness : 30,
+    styleInfluence: typeof raw.styleInfluence === 'number' && Number.isFinite(raw.styleInfluence) ? raw.styleInfluence : 70,
+    content,
+    systemContent: content,
+    publishContent: typeof raw.publishContent === 'string' ? raw.publishContent : content,
+    timestamp: typeof raw.timestamp === 'number' && Number.isFinite(raw.timestamp) ? raw.timestamp : Date.now(),
+    input: safeLyricInput(raw.input, title),
+  };
+};
+
 const App: React.FC = () => {
   const [pinAccess, setPinAccess] = useState<'checking' | 'locked' | 'unlocked'>('checking');
   const [user, setUser] = useState<User | null>(null);
@@ -390,15 +427,15 @@ const App: React.FC = () => {
   };
 
   const [state, setState] = useState<AppState>(() => {
-    const saved = typeof window !== 'undefined' ? localStorage.getItem('lyrics_history') : null;
-    let history = [];
+    const saved = typeof window !== 'undefined' ? (() => {
+      try { return localStorage.getItem('lyrics_history'); } catch { return null; }
+    })() : null;
+    let history: GeneratedLyric[] = [];
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         history = Array.isArray(parsed)
-          ? parsed.map((lyric) => lyric && typeof lyric.content === 'string'
-            ? { ...lyric, content: normalizeSunoLyrics(lyric.content) }
-            : lyric)
+          ? parsed.map(sanitizeStoredLyric).filter((item): item is GeneratedLyric => item !== null)
           : [];
       } catch (e) {
         console.error("Failed to load history", e);
@@ -536,9 +573,21 @@ const App: React.FC = () => {
     setPinAccess('locked');
   };
 
-  // Save history to localStorage
+  // Save history to localStorage safely (auto-trim on QuotaExceededError so React never crashes)
   useEffect(() => {
-    localStorage.setItem('lyrics_history', JSON.stringify(state.history));
+    try {
+      localStorage.setItem('lyrics_history', JSON.stringify(state.history));
+    } catch {
+      try {
+        const compacted = state.history.slice(0, 15).map((item) => ({
+          ...item,
+          input: { ...item.input, originalLyrics: undefined },
+        }));
+        localStorage.setItem('lyrics_history', JSON.stringify(compacted));
+      } catch (err) {
+        console.warn('Could not persist lyrics_history to localStorage:', err);
+      }
+    }
   }, [state.history]);
 
   const downloadTxtFile = (lyric: GeneratedLyric) => {
@@ -633,8 +682,9 @@ const App: React.FC = () => {
 
       setIsLyricModalOpen(false);
 
-    } catch (error: any) {
-      setState(prev => ({ ...prev, isGenerating: false, error: error.message }));
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error || 'ไม่สามารถสร้างเนื้อเพลงได้ ลองใหม่อีกครั้ง');
+      setState(prev => ({ ...prev, isGenerating: false, error: msg }));
     }
   };
 
@@ -990,7 +1040,7 @@ const App: React.FC = () => {
                         <Trash2 size={12} />
                       </button>
                     </div>
-                    <p className="text-[10px] text-[#80a897]">{l.input.genre} • {new Date(l.timestamp).toLocaleDateString()}</p>
+                    <p className="text-[10px] text-[#80a897]">{l.input?.genre || 'Pop'} • {Number.isFinite(l.timestamp) ? new Date(l.timestamp).toLocaleDateString() : ''}</p>
                   </div>
                 ))}
               </div>

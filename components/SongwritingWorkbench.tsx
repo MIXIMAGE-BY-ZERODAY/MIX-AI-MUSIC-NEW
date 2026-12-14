@@ -23,7 +23,9 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
   const [copied, setCopied] = useState(false);
   const lyric = state.currentLyric || exampleLyric;
   const isSample = !state.currentLyric;
-  const sunoReadyLyrics = lyric.systemContent || lyric.content;
+  const sunoReadyLyrics = typeof lyric?.systemContent === 'string' && lyric.systemContent.length > 0
+    ? lyric.systemContent
+    : (typeof lyric?.content === 'string' ? lyric.content : '');
   const recent = state.history.length ? state.history.slice(0, 5) : [exampleLyric];
   const copyLyrics = async () => {
     try {
@@ -112,7 +114,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
         <div className="workbench-recent-list">
           {recent.map(item => <button className={'workbench-recent-item' + (state.currentLyric?.id === item.id ? ' selected' : '')} key={item.id} onClick={() => onSelectLyric(item)} title={item.title}>
             <span className="workbench-recent-icon"><PenLine size={14} /></span>
-            <span className="workbench-recent-copy"><span className="workbench-recent-name">{item.title}</span><span className="workbench-recent-meta">{item.input.genre} · {new Date(item.timestamp).toLocaleDateString('th-TH')}</span></span>
+            <span className="workbench-recent-copy"><span className="workbench-recent-name">{item.title || 'เพลงใหม่'}</span><span className="workbench-recent-meta">{item.input?.genre || 'Pop'} · {Number.isFinite(item.timestamp) ? new Date(item.timestamp).toLocaleDateString('th-TH') : ''}</span></span>
           </button>)}
         </div>
         <div className="workbench-sidebar-bottom">
