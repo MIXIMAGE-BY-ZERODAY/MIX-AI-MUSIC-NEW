@@ -65,7 +65,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
         </div>
         <nav className="workbench-suite-links" aria-label="เครื่องมือผลิตเพลงและ VDO ต่อเนื่อง">
           <a
-            href="https://miximage-by-zeroday.github.io/zeroday-m-ai-mastering-console/"
+            href="https://mastering.miximage.shop/"
             target="_blank"
             rel="noopener noreferrer"
             className="workbench-suite-btn"
@@ -76,7 +76,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
             <ExternalLink size={11} className="opacity-70" />
           </a>
           <a
-            href="https://miximage-by-zeroday.github.io/miximage-sync-studio/"
+            href="https://mixmv.miximage.shop/"
             target="_blank"
             rel="noopener noreferrer"
             className="workbench-suite-btn"
