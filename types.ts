@@ -2,7 +2,14 @@
 export type Genre = 'Pop' | 'R&B' | 'Hip-hop' | 'Synthwave' | 'Ballad' | 'Rock' | 'City Pop' | 'Electronic' | string;
 export type SongLength = '2-3 min' | '3-4 min' | '4-5 min';
 export type LanguageMode = 'Thai Only' | 'Thai-English Mix' | 'English Only';
-export type SunoModel = 'v6-mini' | 'v6-wild' | 'v6-pro';
+export type SunoModel = 'v6.1' | 'v6.1-wild' | 'v6-mini';
+
+export function normalizeSunoModel(value: unknown, fallback: SunoModel = 'v6.1'): SunoModel {
+  if (value === 'v6.1' || value === 'v6.1-wild' || value === 'v6-mini') return value;
+  if (value === 'v6-wild') return 'v6.1-wild';
+  if (value === 'v6-pro' || value === 'v6') return 'v6.1';
+  return fallback;
+}
 
 export interface SongIntentCard {
   speaker?: string;

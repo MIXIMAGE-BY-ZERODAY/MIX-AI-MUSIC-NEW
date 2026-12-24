@@ -104,7 +104,7 @@ export function recommendSunoControls(
   let category = 'Pop / Contemporary';
   let weirdness = 25;
   let styleInfluence = 70;
-  let model: SunoModel = 'v6-pro';
+  let model: SunoModel = 'v6.1';
   let bpmRange: [number, number] = [92, 118];
   let defaultBpm = 102;
   let suggestedExcludes = ['harsh distortion', 'muddy low end', 'over-processed autotune'];
@@ -118,7 +118,7 @@ export function recommendSunoControls(
     category = 'Thai Ballad / Acoustic';
     weirdness = 22;
     styleInfluence = 72;
-    model = 'v6-pro';
+    model = 'v6.1';
     bpmRange = [66, 78];
     defaultBpm = 72;
     suggestedExcludes = ['heavy drums', 'harsh EDM synth', 'busy percussion'];
@@ -129,7 +129,7 @@ export function recommendSunoControls(
     category = isUpbeat ? 'Thai Folk / Mor Lam Upbeat' : 'Thai Luk Thung / Phuea Chiwit';
     weirdness = isFusion ? 52 : 30;
     styleInfluence = 74;
-    model = /เพื่อชีวิต|rock|ร็อก|grunge|fusion/i.test(combined) ? 'v6-wild' : 'v6-pro';
+    model = /เพื่อชีวิต|rock|ร็อก|grunge|fusion/i.test(combined) ? 'v6.1-wild' : 'v6.1';
     bpmRange = isUpbeat ? [118, 138] : [74, 92];
     defaultBpm = isUpbeat ? 128 : 82;
     suggestedExcludes = isUpbeat ? ['muddy mix', 'weak snare', 'sleepy tempo'] : ['EDM drop', 'robotic autotune', 'harsh metal'];
@@ -141,7 +141,7 @@ export function recommendSunoControls(
     category = 'T-Pop / City Pop / Dance';
     weirdness = 30;
     styleInfluence = 76;
-    model = 'v6-pro';
+    model = 'v6.1';
     bpmRange = [104, 126];
     defaultBpm = 114;
     suggestedExcludes = ['muddy guitars', 'lo-fi vinyl hiss', 'sloppy timing'];
@@ -151,17 +151,17 @@ export function recommendSunoControls(
     category = 'Rock / Alternative / Metal';
     weirdness = 36;
     styleInfluence = 65;
-    model = 'v6-wild';
+    model = 'v6.1-wild';
     bpmRange = /metal|punk/i.test(combined) ? [132, 168] : [96, 132];
     defaultBpm = /metal|punk/i.test(combined) ? 148 : 116;
     suggestedExcludes = ['bubblegum pop synth', 'thin plastic drums', 'over-polished autotune'];
     vocalHint = 'gritty emotional rock vocal, dynamic chest-to-belt delivery, clear Thai diction';
-    reason = 'Rock / Grunge / Metal / Blues-Rock: แนะนำ v6-wild เพื่อให้ได้ความดิบ ไดนามิกกลอง-กีตาร์จริง ไม่ไหลกลับไปเนียบแบบป๊อป';
+    reason = 'Rock / Grunge / Metal / Blues-Rock: แนะนำ v6.1-wild เพื่อให้ได้ความดิบ ไดนามิกกลอง-กีตาร์จริง ไม่ไหลกลับไปเนียบแบบป๊อป';
   } else if (/hip-?hop|rap|trap|drill|boombap|แร็ป/i.test(combined)) {
     category = 'Hip-Hop / Rap / Trap';
     weirdness = 32;
     styleInfluence = 62;
-    model = 'v6-pro';
+    model = 'v6.1';
     bpmRange = /boombap/i.test(combined) ? [84, 96] : [126, 146];
     defaultBpm = /boombap/i.test(combined) ? 90 : 136;
     suggestedExcludes = ['cheesy pop brass', 'operatic vocals', 'muddy sub-bass'];
@@ -171,7 +171,7 @@ export function recommendSunoControls(
     category = 'R&B / Neo-Soul';
     weirdness = 34;
     styleInfluence = 64;
-    model = /soul|grit|vintage/i.test(combined) ? 'v6-wild' : 'v6-pro';
+    model = /soul|grit|vintage/i.test(combined) ? 'v6.1-wild' : 'v6.1';
     bpmRange = [74, 96];
     defaultBpm = 84;
     suggestedExcludes = ['harsh EDM lead', 'rigid quantized drums', 'shrill highs'];
@@ -181,18 +181,18 @@ export function recommendSunoControls(
     category = 'Jazz / Bossa / Blues';
     weirdness = 48;
     styleInfluence = 55;
-    model = 'v6-wild';
+    model = 'v6.1-wild';
     bpmRange = [76, 112];
     defaultBpm = 90;
     suggestedExcludes = ['harsh digital synth', 'heavy trap 808', 'brickwall compression'];
     vocalHint = 'intimate conversational vocal, laid-back pocket phrasing, warm room ambience';
-    reason = 'Jazz / Blues: เปิด Weirdness 45-55% และใช้ v6-wild เพื่อให้คอร์ดและสวิงดูมีชีวิตชีวา';
+    reason = 'Jazz / Blues: เปิด Weirdness 45-55% และใช้ v6.1-wild เพื่อให้คอร์ดและสวิงดูมีชีวิตชีวา';
   } else if (/edm|electronic|house|techno|lo-?fi|ambient|synth/i.test(combined)) {
     const isLofi = /lo-?fi|ambient|chill/i.test(combined);
     category = isLofi ? 'Lo-Fi / Chill Electronic' : 'EDM / Electronic';
     weirdness = isLofi ? 38 : 44;
     styleInfluence = 58;
-    model = 'v6-pro';
+    model = 'v6.1';
     bpmRange = isLofi ? [72, 86] : [120, 134];
     defaultBpm = isLofi ? 78 : 126;
     suggestedExcludes = isLofi ? ['aggressive distortion', 'loud stadium drop'] : ['acoustic country twang', 'muddy reverb'];
@@ -204,22 +204,22 @@ export function recommendSunoControls(
     category = `Fusion (${genreParts.slice(0, 2).join(' × ') || genreText})`;
     weirdness = Math.max(weirdness, 50);
     styleInfluence = Math.min(75, Math.max(styleInfluence, 68));
-    model = 'v6-wild';
-    reason = 'Multi-Style Fusion: เปิด Role-Assignment 4 ชั้น + Style Influence ~70% / Weirdness ~52% และแนะนำ v6-wild เพื่อไม่ให้โดน Pop Gravity Well ดูดกลืน';
+    model = 'v6.1-wild';
+    reason = 'Multi-Style Fusion: เปิด Role-Assignment 4 ชั้น + Style Influence ~70% / Weirdness ~52% และแนะนำ v6.1-wild เพื่อไม่ให้โดน Pop Gravity Well ดูดกลืน';
   }
 
-  // Suno v6 Duet Protocol (PDF p. 4, 31): v6 Pro + Variety Off + Style Influence 80-90%
+  // Suno v6.1 Duet Protocol: v6.1 + Variety Off + Style Influence 80-90%
   if (isDuet) {
-    model = 'v6-pro';
+    model = 'v6.1';
     styleInfluence = Math.max(styleInfluence, 84);
     weirdness = Math.min(weirdness, 35);
     vocalHint = 'Male and Female Duet, alternating vocal leads with distinct contrasting timbres, clear Thai diction, layered chorus harmony';
-    reason = 'Duet Protocol (Suno v6): ล็อกโมเดล v6 Pro, Variety = Off (0%) และดัน Style Influence 80–90% เพื่อให้แบ่งพาร์ตร้องชาย–หญิงชัดเจน';
+    reason = 'Duet Protocol (Suno v6.1): ล็อกโมเดล v6.1, Variety = Off (0%) และดัน Style Influence 80–90% เพื่อให้สองเสียงรับช่วงต่อกันได้ตรงจังหวะ';
   }
 
   const isSlowTempo = defaultBpm <= 80;
   const durationAdvice = isSlowTempo
-    ? 'Custom 5:00 (ป้องกัน Slow-Tempo Vocal Rushing ใน Suno v6)'
+    ? 'Custom 5:00 (ป้องกัน Slow-Tempo Vocal Rushing ใน Suno v6.1)'
     : input.length === '4-5 min'
       ? 'Custom 4:30 - 5:00 + เปิด Max Mode'
       : input.length === '3-4 min'

@@ -161,7 +161,7 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({
 +---------------------------------------------------------------------------------------+
 |                2. CLIENT-SIDE AI REQUEST TIER (DEEPSEEK API)                           |
 |   [DeepSeek Chat / Reasoner]           [Strict JSON + SOUL GATE]    [6-Gate Validator] |
-|   - Intent Card & Dual Thai Lyrics     - 7-Layer Suno v6 Prompt     - Negative Isolate |
+|   - Intent Card & Dual Thai Lyrics     - 7-Layer Suno v6.1 Prompt     - Negative Isolate |
 +---------------------------------------+-----------------------------------------------+
                                         | Secure Connectors
             +---------------------------+---------------------------+
@@ -186,7 +186,7 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({
                 <div className="skeuo-inset p-3 rounded-xl space-y-1">
                   <span className="text-[11px] font-bold text-[#e5c382] block">DeepSeek API · Chat &amp; Reasoner</span>
                   <p className="text-[11px] text-[#8cb8a6]">
-                    ประมวลผล Intent Card, เนื้อเพลง 2 เวอร์ชัน (เผยแพร่ + Suno v6), 7-Layer Style Prompt และผ่าน 6 ด่านตรวจอัตโนมัติ
+                    ประมวลผล Intent Card, เนื้อเพลง 2 เวอร์ชัน (เผยแพร่ + Suno v6.1), 7-Layer Style Prompt และผ่าน 6 ด่านตรวจอัตโนมัติ
                   </p>
                 </div>
                 <div className="skeuo-inset p-3 rounded-xl space-y-1">

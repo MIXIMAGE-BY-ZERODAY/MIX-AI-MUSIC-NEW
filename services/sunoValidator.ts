@@ -81,7 +81,7 @@ function extractBpmFromStyle(stylePrompt: string): number | undefined {
 }
 
 /**
- * Runs the 6 Suno v6 Pre-Generation Validation Gates (per 1.md p. 136 + AI Song Soul R-06/R-07)
+ * Runs the 6 Suno v6.1 Pre-Generation Validation Gates (per 1.md p. 136 + AI Song Soul R-06/R-07)
  * and applies safe deterministic auto-fixes.
  */
 export function validateAndSanitizeSong(
@@ -202,7 +202,7 @@ export function validateAndSanitizeSong(
     issues.push({
       gate: 1,
       severity: 'fixed',
-      message: 'Gate 1 (Length Linter): ตัด Style Prompt ให้ไม่เกินเพดาน 1,000 ตัวอักษรของ Suno v6',
+      message: 'Gate 1 (Length Linter): ตัด Style Prompt ให้ไม่เกินเพดาน 1,000 ตัวอักษรของ Suno v6.1',
     });
   } else if (stylePrompt.length > 600) {
     issues.push({
@@ -248,7 +248,7 @@ export function validateAndSanitizeSong(
     issues.push({
       gate: 4,
       severity: 'fixed',
-      message: 'Gate 4 (Ending Lock): เพิ่มแท็กปิดท้าย [End] ในเนื้อเพลงสำหรับ Suno v6 เพื่อกันเพลงลากยาวไม่จบ',
+      message: 'Gate 4 (Ending Lock): เพิ่มแท็กปิดท้าย [End] ในเนื้อเพลงสำหรับ Suno v6.1 เพื่อกันเพลงลากยาวไม่จบ',
     });
   }
 
@@ -257,7 +257,7 @@ export function validateAndSanitizeSong(
     issues.push({
       gate: 4,
       severity: 'warning',
-      message: 'Gate 4 (Lyric Completeness): พบการย่อท่อนซ้ำ ([Repeat Chorus]/(ซ้ำ)) — Suno v6 ต้องเขียนเนื้อท่อนฮุกเต็มทุกครั้ง',
+      message: 'Gate 4 (Lyric Completeness): พบการย่อท่อนซ้ำ ([Repeat Chorus]/(ซ้ำ)) — Suno v6.1 ต้องเขียนเนื้อท่อนฮุกเต็มทุกครั้ง',
     });
   }
 
@@ -366,7 +366,7 @@ export function validateAndSanitizeSong(
     issues.push({
       gate: 6,
       severity: 'warning',
-      message: `Gate 6 (Variety Rule): ฟอร์มตั้ง Variety ไว้ ${userVariety}% — กฎเหล็ก Suno v6 บังคับ Variety = 0% (Off) เมื่อใช้ Style Prompt ละเอียด เพื่อไม่ให้ Suno เขียนทับ Prompt`,
+      message: `Gate 6 (Variety Rule): ฟอร์มตั้ง Variety ไว้ ${userVariety}% — กฎเหล็ก Suno v6.1 บังคับ Variety = 0% (Off) เมื่อใช้ Style Prompt ละเอียด เพื่อไม่ให้ Suno เขียนทับ Prompt`,
     });
   }
 
@@ -376,13 +376,13 @@ export function validateAndSanitizeSong(
       issues.push({
         gate: 6,
         severity: 'warning',
-        message: 'Gate 6 (Slow-Tempo Rushing Guard): เพลงช้า ≤80 BPM ควรเพิ่มจุดหายใจ (,) กลางบรรทัดและตั้ง Duration = Custom 5:00 ใน Suno v6',
+        message: 'Gate 6 (Slow-Tempo Rushing Guard): เพลงช้า ≤80 BPM ควรเพิ่มจุดหายใจ (,) กลางบรรทัดและตั้ง Duration = Custom 5:00 ใน Suno v6.1',
       });
     } else {
       issues.push({
         gate: 6,
         severity: 'info',
-        message: `Gate 6 (Slow-Tempo Tip): เพลงจังหวะช้า (${parsedBpm} BPM) แนะนำตั้ง Duration: Custom 5:00 ใน Suno v6 เพื่อกันอาการเร่งคำร้อง`,
+        message: `Gate 6 (Slow-Tempo Tip): เพลงจังหวะช้า (${parsedBpm} BPM) แนะนำตั้ง Duration: Custom 5:00 ใน Suno v6.1 เพื่อกันอาการเร่งคำร้อง`,
       });
     }
   }
@@ -391,7 +391,7 @@ export function validateAndSanitizeSong(
     issues.push({
       gate: 6,
       severity: 'info',
-      message: `Gate 6 (Duet Control): เพลงร้องคู่ (Duet) แนะนำดัน Style Influence เป็น 80-90% บนโมเดล v6 Pro และปิด Variety = Off`,
+      message: `Gate 6 (Duet Control): เพลงร้องคู่ (Duet) แนะนำดัน Style Influence เป็น 80-90% บนโมเดล v6.1 และปิด Variety = Off`,
     });
   }
 
@@ -399,11 +399,11 @@ export function validateAndSanitizeSong(
   const recommendedMaxMode = typeof payload.recommendedMaxMode === 'boolean' ? payload.recommendedMaxMode : rec.maxMode;
   const recommendedDuration = payload.recommendedDuration || (parsedBpm <= 80 ? 'Custom 5:00' : rec.durationAdvice);
 
-  if (recommendedModel === 'v6-wild' && input.sunoSettings?.model && input.sunoSettings.model !== 'v6-wild') {
+  if (recommendedModel === 'v6.1-wild' && input.sunoSettings?.model && input.sunoSettings.model !== 'v6.1-wild') {
     issues.push({
       gate: 6,
       severity: 'info',
-      message: `Gate 6 (Model Tip): แนวเพลง ${rec.category} แนะนำลองรันบนโมเดล Suno v6-wild เพื่อให้ได้ความดิบและไดนามิกที่สมจริงยิ่งขึ้น`,
+      message: `Gate 6 (Model Tip): แนวเพลง ${rec.category} แนะนำลองรันบนโมเดล Suno v6.1-wild เพื่อให้ได้ความดิบและไดนามิกที่สมจริงยิ่งขึ้น`,
     });
   }
 

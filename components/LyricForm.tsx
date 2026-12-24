@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { SongInput, Genre, SongLength, LanguageMode, SunoGenerationSettings, SunoModel, SongIntentCard } from '../types';
+import { SongInput, Genre, SongLength, LanguageMode, SunoGenerationSettings, SunoModel, SongIntentCard, normalizeSunoModel } from '../types';
 import { GENRES, MOODS, THEME_SUGGESTIONS } from '../constants';
 import { getSavedDeepSeekModel } from '../services/deepseekService';
 import { recommendSunoControls } from '../services/sunoV6Knowledge';
@@ -26,7 +26,7 @@ const TUNE_PRESETS = [
   { id: 'verse1_only', label: '🎯 ปรับเฉพาะท่อน Verse 1 (ท่อนอื่นคงเดิม 100%)', prompt: 'ปรับแก้เฉพาะท่อน Verse 1 ให้เห็นฉากจริงและรายละเอียดจับต้องได้ โดยคงท่อนอื่นๆ ไว้ 100% เหมือนเดิม' },
   { id: 'verse2_only', label: '🎯 ปรับเฉพาะท่อน Verse 2 (ท่อนอื่นคงเดิม 100%)', prompt: 'ปรับแก้เฉพาะท่อน Verse 2 ให้มีมิติความรู้สึกลึกซึ้งขึ้น โดยคงท่อนอื่นๆ ไว้ 100% เหมือนเดิม' },
   { id: 'bridge_only', label: '🎯 ปรับเฉพาะท่อน Bridge (ท่อนอื่นคงเดิม 100%)', prompt: 'ปรับแก้เฉพาะท่อน Bridge ให้เปลี่ยนมุมมองและโชว์พลังอารมณ์ส่งเข้าฮุคสุดท้าย โดยคงท่อนอื่นๆ ไว้ 100% เหมือนเดิม' },
-  { id: 'r06_approved_v6', label: '🎙️ จัดแท็กการแสดง Suno v6 + จุดหายใจ (คงคำสะกด R-06)', prompt: 'คงคำสะกดและสำเนียงเดิม 100% ตามกฎ R-06 (ห้ามแปลงคำเป็นคาราโอเกะหรือแทรกขีดแบ่งพยางค์) เพิ่มเฉพาะแท็กไดนามิก [...] จุดหายใจ (, ; ...) ให้เหมาะกับความเร็วเพลง และปิดด้วย [End]' },
+  { id: 'r06_approved_v6', label: '🎙️ จัดแท็กการแสดง Suno v6.1 + จุดหายใจ (คงคำสะกด R-06)', prompt: 'คงคำสะกดและสำเนียงเดิม 100% ตามกฎ R-06 (ห้ามแปลงคำเป็นคาราโอเกะหรือแทรกขีดแบ่งพยางค์) เพิ่มเฉพาะแท็กไดนามิก [...] จุดหายใจ (, ; ...) ให้เหมาะกับความเร็วเพลง และปิดด้วย [End]' },
   { id: 'no_echo', label: '🚫 ลบคำสปอยล์ฮุกท้าย Verse (No Echo)', prompt: 'ตรวจ 2 บรรทัดท้ายของ Verse และ Pre-Chorus ไม่ให้ซ้ำคำหรือภาพหลักของ Chorus เพื่อให้ฮุกพุ่งเต็มที่เมื่อเข้าท่อนแรก' },
   { id: 'meter_flow', label: '📐 เกลี่ยพยางค์ 5-8 คำเฉพาะท่อนที่สะดุด', prompt: 'เกลาจำนวนพยางค์เฉพาะจุดที่สะดุดหรือร้องยากให้ลง 5-8 พยางค์/บรรทัด (ไม่เกิน 9 พยางค์) โดยรักษาเนื้อร้องเดิมส่วนใหญ่ไว้' },
   { id: 'rhyme', label: '🎵 ขัดเกลาคำสัมผัส & วรรณยุกต์ (คงเนื้อหาเดิม)', prompt: 'ขัดเกลาคำสัมผัสและเลี่ยงวรรณยุกต์ไม้โทบนโน้ตสูงลากยาว เน้นสระเปิดเสียงยาวในท่อนฮุก โดยรักษาเนื้อหาเดิมไว้' },
@@ -34,14 +34,14 @@ const TUNE_PRESETS = [
 ];
 
 const SUNO_MODEL_OPTIONS: Array<{ value: SunoModel; label: string }> = [
-  { value: 'v6-pro', label: 'v6 Pro' },
-  { value: 'v6-wild', label: 'v6-wild' },
+  { value: 'v6.1', label: 'v6.1' },
+  { value: 'v6.1-wild', label: 'v6.1-wild' },
   { value: 'v6-mini', label: 'v6-mini' },
 ];
 
 const SUNO_SETTINGS_STORAGE_KEY = 'miximage-suno-generation-settings-v2';
 const DEFAULT_SUNO_SETTINGS: SunoGenerationSettings = {
-  model: 'v6-pro',
+  model: 'v6.1',
   vocalGender: 'Male',
   durationMode: 'auto',
   durationSeconds: 210,
@@ -63,9 +63,7 @@ function readSavedSunoSettings(): SunoGenerationSettings {
   try {
     const saved = JSON.parse(window.localStorage.getItem(SUNO_SETTINGS_STORAGE_KEY) || 'null') as Partial<SunoGenerationSettings> | null;
     if (!saved || typeof saved !== 'object') return DEFAULT_SUNO_SETTINGS;
-    const model = SUNO_MODEL_OPTIONS.some(option => option.value === saved.model)
-      ? saved.model as SunoModel
-      : DEFAULT_SUNO_SETTINGS.model;
+    const model = normalizeSunoModel(saved.model, DEFAULT_SUNO_SETTINGS.model);
     const vocalGender = ['Male', 'Female', 'Duet'].includes(saved.vocalGender || '')
       ? saved.vocalGender as SunoGenerationSettings['vocalGender']
       : DEFAULT_SUNO_SETTINGS.vocalGender;
@@ -398,7 +396,7 @@ export const LyricForm: React.FC<LyricFormProps> = ({
       )}
       <section className="compact-suno-panel" aria-label="ตั้งค่าการสร้างเสียงด้วย Suno">
         <div className="compact-suno-header">
-          <div className="compact-suno-title"><span className="compact-suno-brand">SUNO v6</span><span>ตั้งค่าเสียง · Variety {sunoSettings.variety===0?'Off':`${sunoSettings.variety}%`}</span><button type="button" className="compact-link" onClick={applyRecommendedSunoSettings}>จูนตามแนว ({genreRecommendation.defaultBpm} BPM)</button></div>
+          <div className="compact-suno-title"><span className="compact-suno-brand">SUNO v6.1</span><span>ตั้งค่าเสียง · Variety {sunoSettings.variety===0?'Off':`${sunoSettings.variety}%`}</span><button type="button" className="compact-link" onClick={applyRecommendedSunoSettings}>จูนตามแนว ({genreRecommendation.defaultBpm} BPM)</button></div>
           <div className="compact-suno-mode" role="group" aria-label="ระดับการตั้งค่า">
             <button type="button" aria-pressed={!showSunoAdvanced} className={!showSunoAdvanced?'active':''} onClick={()=>setShowSunoAdvanced(false)}>Simple</button>
             <button type="button" aria-pressed={showSunoAdvanced} className={showSunoAdvanced?'active':''} onClick={()=>setShowSunoAdvanced(true)}>Advanced</button>
@@ -449,7 +447,7 @@ export const LyricForm: React.FC<LyricFormProps> = ({
         <div className="compact-suno-advanced-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShowSunoAdvanced(false); }}>
           <section className="compact-suno-advanced-dialog" role="dialog" aria-modal="true" aria-labelledby="compact-suno-advanced-title">
             <div className="compact-suno-advanced-heading">
-              <div><span className="compact-suno-brand">SUNO v6</span><h2 id="compact-suno-advanced-title">Advanced settings</h2><p>{genreRecommendation.reason}</p></div>
+              <div><span className="compact-suno-brand">SUNO v6.1</span><h2 id="compact-suno-advanced-title">Advanced settings</h2><p>{genreRecommendation.reason}</p></div>
               <button type="button" className="compact-suno-close" aria-label="ปิดการตั้งค่า Suno ขั้นสูง" autoFocus onClick={()=>setShowSunoAdvanced(false)}><X size={16}/></button>
             </div>
             <div className="compact-suno-advanced">
@@ -457,7 +455,7 @@ export const LyricForm: React.FC<LyricFormProps> = ({
               <label className="compact-suno-range"><span><span>Weirdness (แนะนำ {genreRecommendation.weirdness}%)</span><output>{sunoSettings.weirdness}%</output></span><input aria-label="Weirdness" type="range" min="0" max="100" value={sunoSettings.weirdness} onChange={e=>setSunoSettings(prev=>({...prev,weirdness:Number(e.target.value)}))}/></label>
               <label className="compact-suno-range"><span><span>Style Influence (แนะนำ {genreRecommendation.styleInfluence}%)</span><output>{sunoSettings.styleInfluence}%</output></span><input aria-label="Style Influence" type="range" min="0" max="100" value={sunoSettings.styleInfluence} onChange={e=>setSunoSettings(prev=>({...prev,styleInfluence:Number(e.target.value)}))}/></label>
               <label className="compact-suno-range"><span><span>Audio Influence</span><output>{sunoSettings.audioInfluence}%</output></span><input aria-label="Audio Influence" type="range" min="0" max="100" value={sunoSettings.audioInfluence} onChange={e=>setSunoSettings(prev=>({...prev,audioInfluence:Number(e.target.value)}))}/></label>
-              <label className="compact-suno-range"><span><span>Variety (Suno v6 แนะนำ 0% Off)</span><output>{sunoSettings.variety===0?'Off':sunoSettings.variety>=80?'Extra':`${sunoSettings.variety}%`}</output></span><input aria-label="Variety" type="range" min="0" max="100" value={sunoSettings.variety} onChange={e=>setSunoSettings(prev=>({...prev,variety:Number(e.target.value)}))}/></label>
+              <label className="compact-suno-range"><span><span>Variety (Suno v6.1 แนะนำ 0% Off)</span><output>{sunoSettings.variety===0?'Off':sunoSettings.variety>=80?'Extra':`${sunoSettings.variety}%`}</output></span><input aria-label="Variety" type="range" min="0" max="100" value={sunoSettings.variety} onChange={e=>setSunoSettings(prev=>({...prev,variety:Number(e.target.value)}))}/></label>
               <label className="compact-suno-option compact-suno-duration"><span>ระยะเพลง</span><select value={sunoSettings.durationMode} onChange={e=>setSunoSettings(prev=>({...prev,durationMode:e.target.value as SunoGenerationSettings['durationMode']}))}><option value="auto">Auto</option><option value="custom">กำหนดเอง</option></select>{sunoSettings.durationMode==='custom'&&<input aria-label="ความยาวเพลงเป็นวินาที" type="number" min="30" max="360" step="15" value={sunoSettings.durationSeconds} onChange={e=>setSunoSettings(prev=>({...prev,durationSeconds:clampSetting(Number(e.target.value),30,360,prev.durationSeconds)}))}/>}</label>
               <div className="compact-suno-option"><span>Max Mode</span><div className="compact-suno-toggle" role="group" aria-label="Max Mode"><button type="button" aria-pressed={!sunoSettings.maxMode} className={!sunoSettings.maxMode?'active':''} onClick={()=>setSunoSettings(prev=>({...prev,maxMode:false}))}>Off</button><button type="button" aria-pressed={sunoSettings.maxMode} className={sunoSettings.maxMode?'active':''} onClick={()=>setSunoSettings(prev=>({...prev,maxMode:true}))}>On</button></div></div>
               <div className="compact-suno-option"><span>Personalize <small>My taste</small></span><div className="compact-suno-toggle" role="group" aria-label="Personalize"><button type="button" aria-pressed={!sunoSettings.personalize} className={!sunoSettings.personalize?'active':''} onClick={()=>setSunoSettings(prev=>({...prev,personalize:false}))}>Off</button><button type="button" aria-pressed={sunoSettings.personalize} className={sunoSettings.personalize?'active':''} onClick={()=>setSunoSettings(prev=>({...prev,personalize:true}))}>On</button></div></div>
@@ -478,7 +476,7 @@ return (
           </label>
           <span className="text-[11px] text-[#e5c382] font-semibold bg-[#11241c] px-2.5 py-0.5 rounded-full border border-[#d8ad63]/40 shadow-inner flex items-center gap-1.5">
             <span className="led-green" />
-            <span>ขับเคลื่อนโดย DeepSeek · Suno v6</span>
+            <span>ขับเคลื่อนโดย DeepSeek · Suno v6.1</span>
           </span>
         </div>
 
@@ -950,7 +948,7 @@ return (
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-[#e5c382] font-bold flex items-center gap-1">
                     <Sliders size={12} />
-                    <span>พารามิเตอร์ Suno v6 (ปรับตามแนวเพลง · Variety = Off)</span>
+                    <span>พารามิเตอร์ Suno v6.1 (ปรับตามแนวเพลง · Variety = Off)</span>
                   </span>
                   <button
                     type="button"
@@ -1045,7 +1043,7 @@ return (
               </>
             )}
             <span className="text-[11px] font-bold text-[#45300e] bg-[#edd298]/60 px-2 py-0.5 rounded-full border border-[#b88636]/40 ml-1">
-              DeepSeek · Suno v6
+              DeepSeek · Suno v6.1
             </span>
           </>
         )}

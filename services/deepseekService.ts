@@ -1,10 +1,11 @@
-import type {
-  EnergyPlanStep,
-  SongInput,
-  SongIntentCard,
-  SoulGateScore,
-  SunoModel,
-  ValidationReport,
+import {
+  normalizeSunoModel,
+  type EnergyPlanStep,
+  type SongInput,
+  type SongIntentCard,
+  type SoulGateScore,
+  type SunoModel,
+  type ValidationReport,
 } from '../types';
 import { buildSongwritingPrompt, SONGWRITING_SYSTEM_PROMPT } from './songwritingEngine';
 import { recommendSunoControls } from './sunoV6Knowledge';
@@ -371,8 +372,7 @@ function parseSoulGate(raw: unknown): SoulGateScore | undefined {
 }
 
 function parseSunoModel(value: unknown, fallback: SunoModel): SunoModel {
-  if (value === 'v6-mini' || value === 'v6-wild' || value === 'v6-pro') return value;
-  return fallback;
+  return normalizeSunoModel(value, fallback);
 }
 
 export function buildDefaultSongAnalysis(lyric: {
@@ -390,13 +390,13 @@ export function buildDefaultSongAnalysis(lyric: {
   const title = lyric.title || 'เพลงใหม่';
   const input = lyric.input;
   const bpmNote = lyric.recommendedBpm ? `${lyric.recommendedBpm} BPM` : 'ตามสไตล์เพลง';
-  const modelNote = lyric.recommendedModel || input?.sunoSettings?.model || 'v6-pro';
+  const modelNote = lyric.recommendedModel || input?.sunoSettings?.model || 'v6.1';
   return [
-    '【บทวิเคราะห์เพลง & แผนการผลิต Suno v6】',
+    '【บทวิเคราะห์เพลง & แผนการผลิต Suno v6.1】',
     `เพลง: ${title} | แนว: ${input?.genre || 'ไม่ระบุ'} | ภาษา: ${input?.language || 'ไม่ระบุ'}`,
     `เจตนาและอารมณ์: ${input?.theme || 'พิจารณาจากเนื้อเพลง'} | อารมณ์: ${input?.moods?.join(', ') || 'ไม่ระบุ'}`,
     `แนวทางเสียงร้องและสไตล์: ${lyric.vocalGender || input?.artist || 'ไม่ระบุ'} | ${lyric.stylePrompt || 'ไม่ระบุ'}`,
-    `ค่าแนะนำ Suno v6: Model ${modelNote} | ${bpmNote} | Weirdness ${lyric.weirdness ?? 30}% | Style Influence ${lyric.styleInfluence ?? 70}% | Variety 0% (Off) | Duration: ${lyric.recommendedDuration || 'Auto'}`,
+    `ค่าแนะนำ Suno v6.1: Model ${modelNote} | ${bpmNote} | Weirdness ${lyric.weirdness ?? 30}% | Style Influence ${lyric.styleInfluence ?? 70}% | Variety 0% (Off) | Duration: ${lyric.recommendedDuration || 'Auto'}`,
   ].join('\n');
 }
 

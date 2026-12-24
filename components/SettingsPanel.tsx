@@ -106,7 +106,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, o
               <section className="space-y-4">
                 <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                   <KeyRound size={16} className="text-amber-300" />
-                  DeepSeek API · สมองแต่งเพลง Suno v6
+                  DeepSeek API · สมองแต่งเพลง Suno v6.1
                 </h3>
                 <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/60 p-4">
                   <label className="block space-y-1.5">

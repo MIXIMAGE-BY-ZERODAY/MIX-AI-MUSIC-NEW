@@ -5,7 +5,7 @@ function isProductionCue(text: string): boolean {
 }
 
 /**
- * Normalize the Suno v6 lyric script format:
+ * Normalize the Suno v6.1 lyric script format:
  * - Strip timestamps from section headers ([Intro - 0:00 to 0:15] -> [Intro])
  * - Move production/instrument/FX cues accidentally placed in (...) into [...]
  * - Place [...] section/production tags on dedicated lines when mixed inline with lyrics

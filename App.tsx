@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SongInput, GeneratedLyric, AppState } from './types';
+import { SongInput, GeneratedLyric, AppState, normalizeSunoModel } from './types';
 import LyricForm from './components/LyricForm';
 import SongwritingWorkbench from './components/SongwritingWorkbench';
 import LyricDisplay from './components/LyricDisplay';
@@ -602,7 +602,7 @@ const App: React.FC = () => {
     const file = new Blob([
       `Title: ${lyric.title}\n` +
       `Model Used: ${lyric.modelUsed || 'deepseek-chat'}\n` +
-      `Suno v6 Model: ${lyric.recommendedModel || lyric.input?.sunoSettings?.model || 'v6-pro'} | BPM: ${lyric.recommendedBpm || 'Auto'} | Variety: 0% (Off) | Max Mode: ${lyric.recommendedMaxMode ? 'ON' : 'OFF'}\n` +
+      `Suno v6.1 Model: ${normalizeSunoModel(lyric.recommendedModel || lyric.input?.sunoSettings?.model, 'v6.1')} | BPM: ${lyric.recommendedBpm || 'Auto'} | Variety: 0% (Off) | Max Mode: ${lyric.recommendedMaxMode ? 'ON' : 'OFF'}\n` +
       `Styles: ${lyric.stylePrompt}\n` +
       `Exclude Styles: ${lyric.excludeStyles}\n` +
       `Vocal Gender: ${lyric.vocalGender}\n` +

@@ -144,7 +144,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
         <div className="workbench-form-scroll">
           <div className="workbench-hero-banner" aria-label="MIX IMAGE ART&AUDIO Studio Banner">
             <img src={bannerUrl} alt="MIX IMAGE NATTANONT — Art · Audio · AI Studio" />
-            <div className="workbench-hero-badge">DEEPSEEK · SUNO v6 · FIREBASE REALTIME</div>
+            <div className="workbench-hero-badge">DEEPSEEK · SUNO v6.1 · FIREBASE REALTIME</div>
           </div>
           <LyricForm compact onGenerate={onGenerate} onCreateSong={createSongInSuno} canCreateSong={Boolean(state.currentLyric)} isGenerating={state.isGenerating}
             externalTheme={externalTheme} externalLyrics={externalLyrics} externalMode={externalMode} selectedGenreTrigger={selectedGenreTrigger}
@@ -162,7 +162,7 @@ const SongwritingWorkbench: React.FC<Props> = ({ state, user, exampleLyric, exte
           <section className="workbench-result-title"><span className="workbench-field-label">ชื่อเพลง</span><h3>{lyric.title || 'เพลงใหม่ของคุณ'}</h3></section>
           <section className="workbench-result-style"><span className="workbench-field-label">STYLE PROMPT</span><p>{lyric.stylePrompt || 'แนวเพลงและทิศทางจะปรากฏหลังสร้างร่าง'}</p></section>
           <section className="workbench-result-lyrics">
-            <div className="workbench-result-label"><span className="workbench-field-label">เนื้อเพลง (Suno v6)</span><span>{sunoReadyLyrics.length.toLocaleString()} ตัวอักษร</span></div>
+            <div className="workbench-result-label"><span className="workbench-field-label">เนื้อเพลง (Suno v6.1)</span><span>{sunoReadyLyrics.length.toLocaleString()} ตัวอักษร</span></div>
             <div className="workbench-lyric-excerpt">{sunoReadyLyrics}</div>
             <button className="workbench-open-text" onClick={() => onOpenLyric(lyric)}>เปิดฉบับเต็ม + SOUL GATE &amp; วิเคราะห์ <ChevronRight size={14} /></button>
           </section>

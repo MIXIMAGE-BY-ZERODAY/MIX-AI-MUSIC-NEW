@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { GeneratedLyric } from '../types';
+import { GeneratedLyric, normalizeSunoModel } from '../types';
 import { 
   Copy, RefreshCw, Music, Info, CheckCircle2, Save, Download, Edit3, X, 
   Sparkles, Wand2, BookOpen, Layers, Lightbulb, Sliders, Check, ChevronRight,
@@ -71,7 +71,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
   const weirdness = lyric.weirdness !== undefined ? lyric.weirdness : 30;
   const styleInfluence = lyric.styleInfluence !== undefined ? lyric.styleInfluence : 70;
   const recommendedBpm = lyric.recommendedBpm;
-  const recommendedModel = lyric.recommendedModel || lyric.input?.sunoSettings?.model || 'v6-pro';
+  const recommendedModel = normalizeSunoModel(lyric.recommendedModel || lyric.input?.sunoSettings?.model, 'v6.1');
   const recommendedVariety = lyric.recommendedVariety ?? 0;
   const recommendedMaxMode = lyric.recommendedMaxMode ?? true;
   const recommendedDuration = typeof lyric.recommendedDuration === 'string' && lyric.recommendedDuration.trim() ? lyric.recommendedDuration : 'Auto';
@@ -172,7 +172,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
         </div>
       </div>
 
-      {/* Suno v6 Control Console */}
+      {/* Suno v6.1 Control Console */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 skeuo-metal-plate rounded-2xl p-3.5 shadow-md text-center border border-[#1f4939]">
         <div>
           <p className="text-[10px] text-[#8cb8a6] uppercase font-bold tracking-wider mb-1">Model &amp; Vocal</p>
@@ -222,7 +222,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
               ) : (
                 <AlertTriangle size={16} className="text-amber-400" />
               )}
-              <span>Suno v6 Pre-Generation Validation Gates (6 ด่านตรวจอัตโนมัติ)</span>
+              <span>Suno v6.1 Pre-Generation Validation Gates (6 ด่านตรวจอัตโนมัติ)</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
               <span className="px-2 py-0.5 rounded bg-[#0c2219] text-[#a7d3c0] border border-[#1f4e3c]">
@@ -279,7 +279,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
               </h3>
             </div>
             <p className="text-[11px] text-[#8cb8a6] mt-1 pl-8">
-              วิเคราะห์เจตนา (Intent Card), เส้นทางอารมณ์, ผลตรวจ SOUL GATE (A–F) และค่าปรับจูน Suno v6 สำหรับเพลงนี้โดยเฉพาะ
+              วิเคราะห์เจตนา (Intent Card), เส้นทางอารมณ์, ผลตรวจ SOUL GATE (A–F) และค่าปรับจูน Suno v6.1 สำหรับเพลงนี้โดยเฉพาะ
             </p>
           </div>
 
@@ -411,13 +411,13 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
             </div>
           </div>
 
-          {/* Module 4: ค่าตั้งค่า Suno v6 ที่คำนวณตามแนวเพลงจริง */}
+          {/* Module 4: ค่าตั้งค่า Suno v6.1 ที่คำนวณตามแนวเพลงจริง */}
           <div className="skeuo-inset rounded-xl p-4 flex flex-col justify-between border border-[#1a382c]">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#e5c382] flex items-center gap-1.5">
                   <Sliders size={14} />
-                  <span>4. การตั้งค่า Suno v6 สำหรับเพลงนี้</span>
+                  <span>4. การตั้งค่า Suno v6.1 สำหรับเพลงนี้</span>
                 </span>
                 <span className="text-[9px] text-[#e5c382] font-mono font-bold">{recommendedModel} · Variety Off</span>
               </div>
@@ -524,7 +524,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
                 { key: 'C. Emotional Arc (เส้นอารมณ์)', value: soulGate.emotionalArc },
                 { key: 'D. Performance (การร้อง/จังหวะ)', value: soulGate.performance },
                 { key: 'E. Human Trace (ร่องรอยมนุษย์)', value: soulGate.humanTrace },
-                { key: 'F. Technical (Suno v6 Ready)', value: soulGate.technical },
+                { key: 'F. Technical (Suno v6.1 Ready)', value: soulGate.technical },
               ].map((item) => (
                 <div key={item.key} className="p-2.5 rounded-lg bg-[#081510] border border-[#173529]">
                   <strong className="text-[#faebd0] block text-[10px] mb-0.5">{item.key}</strong>
@@ -633,7 +633,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
           </div>
         </div>
 
-        {/* Dual Lyric Version Switcher (System Suno v6 vs Clean Publish) */}
+        {/* Dual Lyric Version Switcher (System Suno v6.1 vs Clean Publish) */}
         <div className="px-6 pt-3 pb-2 bg-[#091712] border-b border-[#18392c] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
@@ -645,7 +645,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
                   : 'skeuo-btn-dark text-[#8cb8a6] hover:text-white'
               }`}
             >
-              🎛️ เนื้อเพลงสำหรับ Suno v6 (ฉบับอนุมัติ + แท็กการแสดง)
+              🎛️ เนื้อเพลงสำหรับ Suno v6.1 (ฉบับอนุมัติ + แท็กการแสดง)
             </button>
             <button
               type="button"
@@ -731,7 +731,7 @@ const LyricDisplay: React.FC<LyricDisplayProps> = ({
               {copiedLyrics
                 ? 'คัดลอกเนื้อเพลงแล้ว!'
                 : activeLyricTab === 'system'
-                  ? 'คัดลอกเนื้อเพลง Suno v6 (Copy System Lyrics)'
+                  ? 'คัดลอกเนื้อเพลง Suno v6.1 (Copy System Lyrics)'
                   : 'คัดลอกเนื้อเพลงเผยแพร่ (Copy Publish Lyrics)'}
             </span>
           </button>
