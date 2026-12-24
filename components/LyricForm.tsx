@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { SongInput, Genre, SongLength, LanguageMode, SunoGenerationSettings, SunoModel, SongIntentCard, normalizeSunoModel } from '../types';
 import { GENRES, MOODS, THEME_SUGGESTIONS } from '../constants';
-import { getSavedDeepSeekModel } from '../services/deepseekService';
 import { recommendSunoControls } from '../services/sunoV6Knowledge';
 import { Sparkles, Dices, Upload, Sliders, Check, Plus, X, Music, Lightbulb, Wand2, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -185,7 +184,6 @@ export const LyricForm: React.FC<LyricFormProps> = ({
   });
 
   const genreRecommendation = recommendSunoControls(input);
-  const activeDeepSeekModel = getSavedDeepSeekModel();
 
   const updateIntentField = (field: keyof SongIntentCard, value: string) => {
     setInput(prev => ({
@@ -426,7 +424,7 @@ export const LyricForm: React.FC<LyricFormProps> = ({
                 {isGenerating ? 'กำลังเรียบเรียงเพลง…' : input.mode === 'tune' ? 'ปรับเนื้อเพลง' : input.mode === 'complete' ? 'แต่งต่อให้สมบูรณ์' : 'แต่งเนื้อเพลง'}
               </span>
             </strong>
-            <small>DeepSeek · {activeDeepSeekModel === 'deepseek-reasoner' ? 'Reasoner' : 'Chat V3'}</small>
+            <small>DeepSeek · V4.1 Flash</small>
           </span>
         </button>
         <button type="button" disabled={isGenerating || !canCreateSong} title={canCreateSong?'เปิด Suno พร้อมคัดลอกเนื้อเพลง':'แต่งเนื้อเพลงก่อน แล้วจึงส่งไปสร้างใน Suno'} onClick={handleCreateSong} className="compact-submit compact-submit-suno">

@@ -601,7 +601,7 @@ const App: React.FC = () => {
       : '';
     const file = new Blob([
       `Title: ${lyric.title}\n` +
-      `Model Used: ${lyric.modelUsed || 'deepseek-chat'}\n` +
+      `Model Used: ${lyric.modelUsed || 'deepseek-flash'}\n` +
       `Suno v6.1 Model: ${normalizeSunoModel(lyric.recommendedModel || lyric.input?.sunoSettings?.model, 'v6.1')} | BPM: ${lyric.recommendedBpm || 'Auto'} | Variety: 0% (Off) | Max Mode: ${lyric.recommendedMaxMode ? 'ON' : 'OFF'}\n` +
       `Styles: ${lyric.stylePrompt}\n` +
       `Exclude Styles: ${lyric.excludeStyles}\n` +
@@ -677,7 +677,7 @@ const App: React.FC = () => {
       void logStudioAnalyticsEvent('song_generated', {
         genre: input.genre,
         mode: input.mode || 'create',
-        model: generated.modelUsed || 'deepseek-chat',
+        model: generated.modelUsed || 'deepseek-flash',
       });
 
       setIsLyricModalOpen(false);

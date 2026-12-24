@@ -38,14 +38,9 @@ export interface GeneratedSong {
 
 export const DEEPSEEK_MODELS = [
   {
-    id: 'deepseek-chat',
-    label: 'DeepSeek Chat (V3 · แนะนำ / เร็ว)',
-    note: 'ตอบไว ประหยัด โครงสร้าง JSON แม่นยำ เหมาะกับการแต่งและปรับจูนเพลงทั่วไป',
-  },
-  {
-    id: 'deepseek-reasoner',
-    label: 'DeepSeek Reasoner (โหมดคิดลึก · Craft)',
-    note: 'วิเคราะห์ Intent Card วรรณยุกต์ไทย และ Energy Arc แบบเป็นขั้นตอนก่อนแต่ง (ใช้เวลานานกว่าเล็กน้อย)',
+    id: 'deepseek-flash',
+    label: 'DeepSeek-V4.1-Flash',
+    note: 'รุ่นปัจจุบันของ DeepSeek API ใช้ชื่อเรียก deepseek-flash ซึ่งให้บริการโดย DeepSeek-V4.1-Flash-1214 เหมาะกับการแต่งเพลงแบบคิดก่อนตอบและส่ง JSON',
   },
 ] as const;
 
@@ -53,7 +48,12 @@ export type DeepSeekModelId = typeof DEEPSEEK_MODELS[number]['id'];
 
 const API_KEY_STORAGE_KEY = 'miximage_deepseek_api_key_v1';
 const MODEL_STORAGE_KEY = 'miximage_deepseek_model_v1';
-const DEFAULT_MODEL: DeepSeekModelId = 'deepseek-chat';
+const DEFAULT_MODEL: DeepSeekModelId = 'deepseek-flash';
+
+function isThinkingEnabled(payload: Record<string, unknown>): boolean {
+  const thinking = payload.thinking;
+  return Boolean(thinking && typeof thinking === 'object' && (thinking as { type?: string }).type === 'enabled');
+}
 export const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
 
 function browserSessionStorage(): Storage | null {
@@ -111,11 +111,11 @@ export async function callDeepSeekApi(
   apiKey: string,
   model: DeepSeekModelId,
   payload: Record<string, unknown>,
-  timeoutMs = model === 'deepseek-reasoner' ? 150_000 : 75_000
+  timeoutMs = 150_000
 ): Promise<Record<string, any>> {
   const bodyPayload: Record<string, unknown> = { model, ...payload };
-  // deepseek-reasoner does not use temperature/top_p sampling parameters
-  if (model === 'deepseek-reasoner') {
+  // Thinking mode ignores temperature. Keep the request clean.
+  if (isThinkingEnabled(bodyPayload)) {
     delete bodyPayload.temperature;
     delete bodyPayload.top_p;
   }
@@ -150,7 +150,6 @@ export async function testDeepSeekApiKey(
   const normalizedKey = apiKey.trim();
   if (!normalizedKey) throw new Error('กรอก DeepSeek API key ก่อน');
 
-  const isReasoner = model === 'deepseek-reasoner';
   const result = await callDeepSeekApi(
     normalizedKey,
     model,
@@ -160,8 +159,9 @@ export async function testDeepSeekApiKey(
         { role: 'user', content: 'ping' },
       ],
       response_format: { type: 'json_object' },
-      max_tokens: isReasoner ? 256 : 24,
-      ...(isReasoner ? {} : { temperature: 0 }),
+      thinking: { type: 'disabled' },
+      max_tokens: 64,
+      temperature: 0,
     },
     30_000
   );
@@ -248,7 +248,7 @@ export function extractJsonFromModelText(text: string): Record<string, unknown> 
 async function repairBrokenJsonWithDeepSeek(apiKey: string, brokenText: string): Promise<string> {
   const repairResult = await callDeepSeekApi(
     apiKey,
-    'deepseek-chat',
+    'deepseek-flash',
     {
       messages: [
         {
@@ -261,6 +261,7 @@ async function repairBrokenJsonWithDeepSeek(apiKey: string, brokenText: string):
         },
       ],
       response_format: { type: 'json_object' },
+      thinking: { type: 'disabled' },
       max_tokens: 6400,
       temperature: 0,
     },
@@ -493,16 +494,16 @@ export async function generateThaiLyricsWithKey(
     throw new Error('ยังไม่มี DeepSeek API key: เปิดการตั้งค่าแล้วทดสอบและบันทึกคีย์ก่อน');
   }
 
-  const isReasoner = model === 'deepseek-reasoner';
   const result = await callDeepSeekApi(normalizedKey, model, {
     messages: [
       { role: 'system', content: SONGWRITING_SYSTEM_PROMPT },
       { role: 'user', content: buildSongwritingPrompt(input) },
     ],
     response_format: { type: 'json_object' },
-    // deepseek-reasoner shares max_tokens between reasoning_content and final JSON content
-    max_tokens: isReasoner ? 32768 : 6400,
-    ...(isReasoner ? {} : { temperature: 0.85 }),
+    thinking: { type: 'enabled' },
+    reasoning_effort: 'high',
+    // Thinking tokens share the output budget with the final JSON song payload.
+    max_tokens: 32768,
   });
 
   const rawContent = result.choices?.[0]?.message?.content;
@@ -514,13 +515,13 @@ export async function generateThaiLyricsWithKey(
   try {
     return parseAndValidateDeepSeekSong(responseText, input, model);
   } catch (parseError) {
-    // Silent fallback: repair malformed/truncated JSON using fast deepseek-chat while preserving lyrics
+    // Silent fallback: repair malformed/truncated JSON with DeepSeek-V4.1-Flash while preserving lyrics
     try {
       const repairedText = await repairBrokenJsonWithDeepSeek(normalizedKey, responseText);
       return parseAndValidateDeepSeekSong(repairedText, input, model);
     } catch {
       if (result.choices?.[0]?.finish_reason === 'length') {
-        throw new Error('คำตอบจาก DeepSeek ยาวเกินขีดจำกัดโทเคน ลองลดความยาวเนื้อเพลงหรือสลับเป็น deepseek-chat');
+        throw new Error('คำตอบจาก DeepSeek ยาวเกินขีดจำกัดโทเคน ลองลดความยาวเนื้อเพลงแล้วสร้างใหม่');
       }
       throw parseError;
     }

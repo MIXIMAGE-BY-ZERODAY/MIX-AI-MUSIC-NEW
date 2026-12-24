@@ -146,7 +146,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, o
                     {' '}<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer" className="text-amber-300 underline">จัดการ DeepSeek API keys</a>
                   </p>
                   <p className="text-xs leading-relaxed text-slate-500">
-                    รองรับทั้งโหมดแต่งเร็ว (deepseek-chat) และโหมดคิดลึกวิเคราะห์วรรณยุกต์ + Intent Card (deepseek-reasoner)
+                    ใช้ DeepSeek-V4.1-Flash ผ่านชื่อเรียก API `deepseek-flash` สำหรับแต่งเพลงและส่ง JSON
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button

@@ -160,7 +160,7 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({
                                         v
 +---------------------------------------------------------------------------------------+
 |                2. CLIENT-SIDE AI REQUEST TIER (DEEPSEEK API)                           |
-|   [DeepSeek Chat / Reasoner]           [Strict JSON + SOUL GATE]    [6-Gate Validator] |
+|   [DeepSeek-V4.1-Flash]                [Strict JSON + SOUL GATE]    [6-Gate Validator] |
 |   - Intent Card & Dual Thai Lyrics     - 7-Layer Suno v6.1 Prompt     - Negative Isolate |
 +---------------------------------------+-----------------------------------------------+
                                         | Secure Connectors
@@ -184,7 +184,7 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({
                   </p>
                 </div>
                 <div className="skeuo-inset p-3 rounded-xl space-y-1">
-                  <span className="text-[11px] font-bold text-[#e5c382] block">DeepSeek API · Chat &amp; Reasoner</span>
+                  <span className="text-[11px] font-bold text-[#e5c382] block">DeepSeek API · V4.1 Flash</span>
                   <p className="text-[11px] text-[#8cb8a6]">
                     ประมวลผล Intent Card, เนื้อเพลง 2 เวอร์ชัน (เผยแพร่ + Suno v6.1), 7-Layer Style Prompt และผ่าน 6 ด่านตรวจอัตโนมัติ
                   </p>
@@ -218,7 +218,7 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({
                 {
                   number: '03',
                   name: 'AI Intelligence & Suno Prompt Compiler',
-                  tech: 'DeepSeek Chat Completions API (deepseek-chat / deepseek-reasoner), JSON Mode, 6 Validation Gates',
+                  tech: 'DeepSeek Chat Completions API (deepseek-flash / DeepSeek-V4.1-Flash), JSON Mode, 6 Validation Gates',
                   details: 'ประมวลผลคำสั่งตามเทรนด์เพลงไทยร่วมสมัย (T-Pop, Isan Indie, Hip-hop, City Pop) พร้อมแบ่งแยกผลลัพธ์เป็นเนื้อเพลงสมบูรณ์และชุดแท็กสไตล์ Suno AI (BPM, เครื่องดนตรี, เสียงร้อง, Negative Prompt)'
                 },
                 {

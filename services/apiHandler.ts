@@ -107,7 +107,7 @@ function isSongInput(value: unknown): value is SongInput {
 
 function resolveServerModel(): DeepSeekModelId {
   const envModel = getEnv('DEEPSEEK_MODEL')?.trim();
-  return DEEPSEEK_MODELS.find((model) => model.id === envModel)?.id ?? 'deepseek-chat';
+  return DEEPSEEK_MODELS.find((model) => model.id === envModel)?.id ?? 'deepseek-flash';
 }
 
 export async function handleApiRequest(request: Request): Promise<Response> {

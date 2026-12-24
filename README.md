@@ -1,20 +1,19 @@
 # MIX IMAGE ART&AUDIO Songwriting Studio
 
-สตูดิโอแต่งเพลงไทยและวิศวกรรม Prompt สำหรับ **Suno v6.1** ขับเคลื่อนด้วย **DeepSeek API** (`deepseek-chat` และ `deepseek-reasoner`) ผสานศาสตร์ **"การเติมวิญญาณให้เพลง AI"** (Intent Card, Energy Arc 1–5, Dual Lyrics, SOUL GATE A–F) และ **6 Pre-Generation Validation Gates** สำหรับ Suno v6.1 รองรับการรันแบบ Static SPA บน GitLab Pages และมีโหมด Server/Netlify เสริม
+สตูดิโอแต่งเพลงไทยและวิศวกรรม Prompt สำหรับ **Suno v6.1** ขับเคลื่อนด้วย **DeepSeek API** (`deepseek-flash` ซึ่งให้บริการโดย **DeepSeek-V4.1-Flash**) ผสานศาสตร์ **"การเติมวิญญาณให้เพลง AI"** (Intent Card, Energy Arc 1–5, Dual Lyrics, SOUL GATE A–F) และ **6 Pre-Generation Validation Gates** สำหรับ Suno v6.1 รองรับการรันแบบ Static SPA บน GitLab Pages และมีโหมด Server/Netlify เสริม
 
 ## Run locally
 
 1. Install Node.js 22 or newer.
 2. Run `npm ci`.
 3. Run `npm run dev` and open `http://localhost:3000`.
-4. Enter the workspace PIN. Open the key icon in the header, paste your **DeepSeek API key** (`sk-...`), choose `deepseek-chat` (fast) or `deepseek-reasoner` (deep craft), then click **ทดสอบและบันทึกคีย์**.
+4. Enter the workspace PIN. Open the key icon in the header, paste your **DeepSeek API key** (`sk-...`), keep the model on `deepseek-flash` (DeepSeek-V4.1-Flash), then click **ทดสอบและบันทึกคีย์**.
 
 The API key is kept in the current browser tab's `sessionStorage`, never in the repository or build output. Locking the workspace clears the key. The browser calls DeepSeek (`POST https://api.deepseek.com/chat/completions`) directly over CORS.
 
 ## Models
 
-- `deepseek-chat` (Default): Fast, cost-effective, strict JSON output for daily songwriting and surgical tuning.
-- `deepseek-reasoner`: Thinking/reasoning mode for deeper Intent Card, Thai tone/prosody, and emotional arc craftsmanship.
+- `deepseek-flash` (Default): Official API name for DeepSeek-V4.1-Flash. Song generation uses thinking mode and JSON output.
 
 ## Songwriting & Suno v6.1 Engine Highlights
 
@@ -26,7 +25,7 @@ The API key is kept in the current browser tab's `sessionStorage`, never in the 
 
 ## Optional Server / Netlify Mode
 
-If using `server.ts` or `netlify/functions/api.mts`, set `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` (optional, defaults to `deepseek-chat`), `APP_PIN`, and `APP_SESSION_SECRET` in environment variables (never commit secrets).
+If using `server.ts` or `netlify/functions/api.mts`, set `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` (optional, defaults to `deepseek-flash`), `APP_PIN`, and `APP_SESSION_SECRET` in environment variables (never commit secrets).
 
 ## GitLab Pages
 
